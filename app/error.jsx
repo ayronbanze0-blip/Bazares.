@@ -1,0 +1,4 @@
+'use client';
+export default function Erro({ reset }) {
+  return <main className="auth"><div className="card" style={{ textAlign: 'center', display: 'grid', gap: 14 }}><h1 style={{ margin: '0 auto', fontSize: '1.8rem' }}>Algo correu mal</h1><p>Tenta novamente. Se o problema continuar, volta mais tarde.</p><button className="btn btn-p" onClick={reset}>Tentar novamente</button></div></main>;
+}
