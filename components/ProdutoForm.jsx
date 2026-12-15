@@ -6,7 +6,7 @@ const VAZIO = { nome: '', preco: 10, qty: 0, min: 0, max: 1 };
 const CAMPOS = [['preco', 'Preço (MT)'], ['qty', 'Já incluído'], ['min', 'Mínimo'], ['max', 'Máximo']];
 
 // Cria um produto. «Personalizável» deixa o cliente escolher ingredientes; o preço base é a soma do que vem incluído.
-export default function ProdutoForm({ cats, onSave, onClose }) {
+export default function ProdutoForm({ cats, onSave, onClose, maxIngs }) {
   const [f, setF] = useState({ nome: '', cat: cats[0] || '', preco: '', descr: '', custom: false });
   const [ings, setIngs] = useState([{ ...VAZIO, qty: 1 }]);
   const [erro, setErro] = useState('');
@@ -34,7 +34,7 @@ export default function ProdutoForm({ cats, onSave, onClose }) {
               <button type="button" className="btn btn-g btn-sm" aria-label="Remover ingrediente" onClick={() => setIngs(ings.filter((_, x) => x !== k))}><Ico n="minus" s={18} /></button></div>
             <div className="g2">{CAMPOS.map(([c, t]) => <label className="fld" key={c}>{t}<input type="number" min="0" inputMode="numeric" value={g[c]} onChange={(e) => setI(k, c, e.target.value)} /></label>)}</div>
           </div>))}
-        {ings.length < 20 && <button type="button" className="btn btn-g btn-sm" onClick={() => setIngs([...ings, { ...VAZIO }])}><Ico n="plus" s={18} />Ingrediente</button>}
+        {ings.length < Math.min(20, maxIngs ?? 20) && <button type="button" className="btn btn-g btn-sm" onClick={() => setIngs([...ings, { ...VAZIO }])}><Ico n="plus" s={18} />Ingrediente</button>}
       </>}
       {erro && <p className="msg" role="alert">{erro}</p>}
       <div className="row"><button type="button" className="btn btn-g" style={{ flex: 1 }} onClick={onClose}>Cancelar</button><button className="btn btn-p" style={{ flex: 2 }} disabled={busy}>{busy ? 'A guardar…' : 'Guardar produto'}</button></div>
