@@ -7,6 +7,7 @@ const body = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '700'], variab
 export const metadata = {
   title: 'doI — O teu restaurante. Uma nova experiência.',
   description: 'Digitaliza o teu cardápio, recebe pedidos e permite que cada cliente personalize os seus pratos. Plataforma para restaurantes em Moçambique.',
+  openGraph: { title: 'doI — O teu restaurante. Uma nova experiência.', description: 'Digitaliza o teu cardápio, recebe pedidos e permite que cada cliente personalize os seus pratos.', type: 'website', locale: 'pt_MZ' },
 };
 export const viewport = { themeColor: '#f7f8fa' };
 
