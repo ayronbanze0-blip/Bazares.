@@ -1,8 +1,6 @@
-import { Bricolage_Grotesque, DM_Sans } from 'next/font/google';
 import './globals.css';
 
-const head = Bricolage_Grotesque({ subsets: ['latin'], weight: ['500', '700', '800'], variable: '--f-head' });
-const body = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--f-body' });
+const FONTS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap';
 
 export const metadata = {
   title: 'doI — O teu restaurante. Uma nova experiência.',
@@ -12,5 +10,14 @@ export const metadata = {
 export const viewport = { themeColor: '#f7f8fa' };
 
 export default function Layout({ children }) {
-  return <html lang="pt-MZ" className={`${head.variable} ${body.variable}`}><body>{children}</body></html>;
+  return (
+    <html lang="pt-MZ">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={FONTS} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
 }

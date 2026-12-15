@@ -1,3 +1,4 @@
+:root{--f-head:'Bricolage Grotesque';--f-body:'DM Sans'}
 :root{--ink:#111827;--ink2:#4b5563;--mute:#8b93a1;--line:#e6e8ec;--bg:#f7f8fa;--card:#fff;--red:#e5372b;--red-d:#c42a1f;--sun:#ffbf47;--leaf:#1f9d6b;--r-m:16px;--r-l:28px;--max:1120px}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
