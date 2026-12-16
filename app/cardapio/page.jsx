@@ -1,7 +1,9 @@
 'use client';
+import Link from 'next/link';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Cardapio from '@/components/Cardapio';
+import { Carregando } from '@/components/ui';
 import { api } from '@/lib/api';
 import { DEMOS, MENUS } from '@/lib/demo';
 
@@ -14,12 +16,13 @@ function Loader() {
   const [d, setD] = useState(null);
   const [erro, setErro] = useState('');
   useEffect(() => {
+    setD(null); setErro('');
     const dm = DEMOS.find((x) => x[0] === id) || (id === 'demo' ? DEMOS[0] : null);
     if (dm) return setD({ demo: true, r: { id: dm[0], restaurante: dm[1] }, numeros: { max: 30, ocupados: [] }, produtos: MENUS[dm[2]] });
     api(`/cardapio/${encodeURIComponent(id)}`).then((r) => (r.ok ? setD({ r: r.data.r, numeros: r.data.numeros, produtos: r.data.produtos, loja: r.data.loja }) : setErro(r.status === 404 ? 'Restaurante não encontrado.' : 'Não foi possível carregar o cardápio.')));
   }, [id]);
-  if (erro) return <main className="auth"><div className="card" style={{ display: 'grid', gap: 14 }}><h1 style={{ fontSize: '1.6rem' }}>{erro}</h1><a className="btn btn-p" href="/">Voltar ao início</a></div></main>;
-  if (!d) return <p className="wrap" style={{ padding: 40 }}>A carregar…</p>;
+  if (erro) return <main className="auth"><div className="card" style={{ display: 'grid', gap: 14 }}><h1 style={{ fontSize: '1.6rem' }}>{erro}</h1><button className="btn btn-p" onClick={() => location.reload()}>Tentar de novo</button><Link className="btn btn-g" href="/">Voltar ao início</Link></div></main>;
+  if (!d) return <Carregando />;
   return <Cardapio key={id} {...d} mesaInicial={mesaInicial} />;
 }
-export default function Page() { return <Suspense fallback={null}><Loader /></Suspense>; }
+export default function Page() { return <Suspense fallback={<Carregando />}><Loader /></Suspense>; }
