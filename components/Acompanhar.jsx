@@ -1,17 +1,22 @@
 'use client';
-import { useCallback, useEffect } from 'react';
-import { api } from '@/lib/api';
+import { useCallback, useEffect, useState } from 'react';
+import { api, msgErro } from '@/lib/api';
 import { useLive } from '@/lib/live';
+import { numPedido } from '@/lib/format';
+import { useConfirm } from './ui';
 
 // O cliente vê o seu pedido a avançar: Recebido → Em preparação → Pronto (sem recarregar a página).
+// Enquanto está só "Recebido" pode cancelá-lo.
 const PASSOS = [['recebido', 'Recebido'], ['preparacao', 'Em preparação'], ['pronto', 'Pronto']];
 
 export default function Acompanhar({ pedidos, setPedidos }) {
+  const [pedir, confirmar] = useConfirm();
+  const [erro, setErro] = useState('');
   const chaves = pedidos.map((p) => p.chave);
   const ks = chaves.join(',');
 
   const aplicar = useCallback((lista) => setPedidos((cur) => cur
-    .map((p) => { const n = lista.find((x) => x.chave === p.chave); return n ? { ...p, estado: n.estado } : p; })
+    .map((p) => { const n = lista.find((x) => x.chave === p.chave); return n ? { ...p, estado: n.estado, num: n.num ?? p.num } : p; })
     .filter((p) => p.estado !== 'entregue')), [setPedidos]);
 
   const refrescar = useCallback(async () => {
@@ -26,14 +31,31 @@ export default function Acompanhar({ pedidos, setPedidos }) {
   const prontos = pedidos.filter((p) => p.estado === 'pronto').length;
   useEffect(() => { if (prontos) { try { navigator.vibrate?.([200, 100, 200]); } catch {} } }, [prontos]);
 
-  return pedidos.map((p) => {
-    const i = Math.max(0, PASSOS.findIndex(([k]) => k === (p.estado === 'novo' ? 'recebido' : p.estado)));
-    return (
-      <div key={p.chave} className={`card trk${p.estado === 'pronto' ? ' done' : ''}`} role="status" aria-live="polite">
-        <b>Pedido #{p.id} · Nº {p.mesa}</b>
-        <ol className="steps">{PASSOS.map(([k, n], x) => <li key={k} className={x < i ? 'ok' : x === i ? 'on' : ''}>{n}</li>)}</ol>
-        <small>{p.estado === 'pronto' ? 'O teu pedido está pronto! Já vamos levá-lo ao teu número.' : p.estado === 'preparacao' ? 'A cozinha está a preparar o teu pedido.' : 'Recebemos o teu pedido.'}</small>
-      </div>
-    );
-  });
+  async function cancelar(p) {
+    if (!(await pedir({ titulo: 'Cancelar o pedido?', texto: `O pedido #${numPedido(p)} será cancelado.`, ok: 'Cancelar pedido', nao: 'Manter', perigo: true }))) return;
+    setErro('');
+    const r = await api('/pedidos/cancelar', { method: 'POST', body: { chave: p.chave } });
+    if (r.ok) aplicar([{ chave: p.chave, estado: 'cancelado' }]); else { setErro(msgErro(r)); refrescar(); }
+  }
+
+  return <>
+    {confirmar}
+    {erro && <p className="msg" role="alert">{erro}</p>}
+    {pedidos.map((p) => {
+      if (p.estado === 'cancelado') return (
+        <div key={p.chave} className="card trk cancel" role="status">
+          <b>Pedido #{numPedido(p)} cancelado</b>
+          <div className="row"><button className="btn btn-g btn-sm" onClick={() => setPedidos((c) => c.filter((x) => x.chave !== p.chave))}>Fechar</button></div>
+        </div>);
+      const i = Math.max(0, PASSOS.findIndex(([k]) => k === (p.estado === 'novo' ? 'recebido' : p.estado)));
+      return (
+        <div key={p.chave} className={`card trk${p.estado === 'pronto' ? ' done' : ''}`} role="status" aria-live="polite">
+          <b>Pedido #{numPedido(p)} · Nº {p.mesa}</b>
+          <ol className="steps">{PASSOS.map(([k, n], x) => <li key={k} className={x < i ? 'ok' : x === i ? 'on' : ''}>{n}</li>)}</ol>
+          <small>{p.estado === 'pronto' ? 'O teu pedido está pronto! Já vamos levá-lo ao teu número.' : p.estado === 'preparacao' ? 'A cozinha está a preparar o teu pedido.' : 'Recebemos o teu pedido.'}</small>
+          {['recebido', 'novo'].includes(p.estado) && <div className="row"><button className="btn btn-g btn-sm" onClick={() => cancelar(p)}>Cancelar pedido</button></div>}
+        </div>
+      );
+    })}
+  </>;
 }

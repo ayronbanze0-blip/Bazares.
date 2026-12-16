@@ -1,13 +1,18 @@
+import Link from 'next/link';
+
 const P = {
   check: 'M5 12.5l4.5 4.5L19 7.5', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', arrow: 'M5 12h14M13 6l6 6-6 6',
   book: 'M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM5 17a3 3 0 013-3h11M9 8h6', sliders: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 4v6M7 14v6',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-4M14 18v2', receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6',
   box: 'M3 8l9-5 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8', chart: 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',
-  heart: 'M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z', table: 'M4 9h16M6 9v10M18 9v10M3 9l1.5-4h15L21 9',
+  image: 'M4 5h16v14H4zM4 16l4.5-4.5L13 16l3-3 4 4M9 9.5h.01', heart: 'M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z', table: 'M4 9h16M6 9v10M18 9v10M3 9l1.5-4h15L21 9',
   menu: 'M4 7h16M4 12h16M4 17h16', x: 'M6 6l12 12M18 6L6 18',
+  note: 'M9 18V6l10-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0zM19 16a3 3 0 11-6 0 3 3 0 016 0z', volume: 'M4 9v6h4l5 4V5L8 9H4zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11', mute: 'M4 9v6h4l5 4V5L8 9H4zM17 9.5l4.5 5M21.5 9.5l-4.5 5',
+  store: 'M4 10v10h16V10M3 10l2-6h14l2 6M3 10h18M9 20v-6h6v6', sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
+  out: 'M10 4H5v16h5M16 8l4 4-4 4M20 12H9', chef: 'M7 14a4 4 0 01-1-7.7A5 5 0 0116 5a4 4 0 011.5 7.8V19H7v-5zM7 16h10',
   link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1', bag: 'M5 8h14l-1 12H6L5 8zM9 8a3 3 0 016 0', clock: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z', search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',
 };
 export default function Ico({ n, s = 22 }) {
   return <svg className="ico" width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d={P[n]} /></svg>;
 }
-export const Logo = () => <a href="/" className="logo" aria-label="doI — início">do<i>I</i></a>;
+export const Logo = () => <Link href="/" className="logo" aria-label="doI — início">do<i>I</i></Link>;

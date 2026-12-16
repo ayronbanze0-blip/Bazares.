@@ -33,7 +33,7 @@ export default function DashPreview() {
       <div className="dg">
         <div className="panel"><h3>Vendas por hora (ilustrativo)</h3>
           <svg className="chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Gráfico ilustrativo de vendas por hora">
-            {VENDAS.map((v, i) => { const h = (v / max) * (H - p - 18), x = p + i * bw + bw * 0.18; return <g key={i}><rect x={x} y={H - 18 - h} width={bw * 0.64} height={h} rx="6" fill={i === 8 ? '#e5372b' : '#ffd3ce'} /><text x={x + bw * 0.32} y={H - 3} fontSize="10" textAnchor="middle" fill="#8b93a1">{HORAS[i]}</text></g>; })}
+            {VENDAS.map((v, i) => { const h = (v / max) * (H - p - 18), x = p + i * bw + bw * 0.18; return <g key={i}><rect x={x} y={H - 18 - h} width={bw * 0.64} height={h} rx="6" fill={i === 8 ? '#d92d20' : '#ffd3ce'} /><text x={x + bw * 0.32} y={H - 3} fontSize="10" textAnchor="middle" fill="#8b93a1">{HORAS[i]}</text></g>; })}
           </svg></div>
         <div className="panel"><h3>Produtos populares</h3><div className="bars">{POPULARES.map(([n, v]) => <div className="br" key={n}><div><span>{n}</span><b>{v}</b></div><div className="tr"><i style={{ width: ativo ? v + '%' : 0 }} /></div></div>)}</div></div>
       </div>
