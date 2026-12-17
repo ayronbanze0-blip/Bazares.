@@ -119,7 +119,7 @@ export default function Home() {
 
       <footer><div className="wrap">
         <div className="fg">
-          <div><Logo claro /><p style={{ marginTop: 10, maxWidth: '34ch', fontSize: '.95rem' }}>Digital Order Interface: pedidos digitais para restaurantes, da mesa à cozinha.</p></div>
+          <div><Logo claro /><p style={{ marginTop: 10, maxWidth: '34ch', fontSize: 'var(--fs-md)' }}>Digital Order Interface: pedidos digitais para restaurantes, da mesa à cozinha.</p></div>
           <div><h4>Sobre a doI</h4><ul><li><a href="#restaurantes">Para restaurantes</a></li><li><a href="#como-funciona">Como funciona</a></li><li><a href="#precos">Preços</a></li></ul></div>
           <div><h4>Funcionalidades</h4><ul><li><a href="#funcionalidades">Cardápio e pedidos</a></li><li><a href="#personalizacao">Personalização</a></li><li><a href="#painel">Painel</a></li><li><Link href="/cardapio?id=demo">Cardápio de demonstração</Link></li></ul></div>
           <div><h4>Conta</h4><ul><li><Link href="/registo">Criar conta</Link></li><li><Link href="/login">Entrar</Link></li><li><Link href="/termos">Termos de utilização</Link></li><li><Link href="/privacidade">Privacidade</Link></li></ul></div>
