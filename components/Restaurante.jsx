@@ -15,7 +15,7 @@ function Uso({ nome, u }) {
     {u.pct >= 100 ? <small className="aviso full">Limite atingido.</small> : u.pct >= 80 ? <small className="aviso">Perto do limite ({u.pct}%).</small> : null}</div>;
 }
 
-const LINHAS = [['Pedidos por dia', 'pedidosDia'], ['Produtos', 'produtos'], ['Categorias', 'categorias'], ['Histórico (dias)', 'historicoDias'], ['Horas por dia', 'horasMax'], ['Ecrã da cozinha', 'cozinha'], ['Estatísticas', 'estatisticas'], ['Exportar vendas', 'exportar'], ['Pausar pedidos', 'pausa'], ['Logótipo e capa', 'marca']];
+const LINHAS = [['Pedidos por dia', 'pedidosDia'], ['Produtos', 'produtos'], ['Categorias', 'categorias'], ['Histórico (dias)', 'historicoDias'], ['Horas por dia', 'horasMax'], ['Ecrã da cozinha', 'cozinha'], ['Estatísticas', 'estatisticas'], ['Exportar vendas', 'exportar'], ['Pausar pedidos', 'pausa'], ['Tema e descrição do cardápio', 'marca']];
 const valor = (v) => (v === null ? 'Ilimitado' : v === true ? 'Sim' : v === false || v === 'nao' || v === undefined ? '—' : v === 'basicas' ? 'Básicas' : v === 'completas' ? 'Completas' : v);
 function Comparar({ planos, actual }) {
   return <div className="cmp">{planos.map((p) => <details key={p.id} open={p.id === actual || p.id === 'anual'} className={p.id === 'anual' ? 'top-p' : ''}>
@@ -41,11 +41,26 @@ export default function Restaurante({ db, user, origin, acao, avisar, load, sec0
   const [mesesP, setMesesP] = useState(1);
   const link = `${origin}/cardapio?id=${user.id}`;
 
+  const [falhou, setFalhou] = useState(false);
+  const carregarPlanos = async (esc = escolhido, tentativas = 3) => {
+    setFalhou(false);
+    for (let i = 0; i < tentativas; i++) { // o servidor gratuito pode estar a «acordar»: tenta de novo antes de desistir
+      const r = await api('/planos');
+      if (r.ok && Array.isArray(r.data?.planos)) {
+        const pagos = r.data.planos.filter((p) => p.preco > 0);
+        setInfo(r.data); setPlanos(pagos);
+        setSel((pagos.find((p) => esc && p.nome.toLowerCase().includes(esc.toLowerCase())) || pagos[0])?.id || '');
+        return;
+      }
+      if (i < tentativas - 1) await new Promise((ok) => setTimeout(ok, 2500));
+    }
+    setFalhou(true);
+  };
   useEffect(() => {
     let esc = ''; try { esc = localStorage.getItem('doi.plano') || ''; } catch {}
     setEscolhido(esc);
-    api('/planos').then((r) => { if (!r.ok) return; const pagos = r.data.planos.filter((p) => p.preco > 0); setInfo(r.data); setPlanos(pagos); setSel((pagos.find((p) => esc && p.nome.toLowerCase().includes(esc.toLowerCase())) || pagos[0])?.id || ''); });
-  }, []);
+    carregarPlanos(esc);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setHr({ a: config.horario[0], f: config.horario[1] }); }, [config.horario]);
 
   const guardar = async (body, ok) => { const r = await acao(body); if (r.ok) avisar(ok, true); return r; };
@@ -77,7 +92,12 @@ export default function Restaurante({ db, user, origin, acao, avisar, load, sec0
       <label className="fld">O teu nome<input required minLength={2} maxLength={60} value={pf.nome} onChange={(e) => setPf({ ...pf, nome: e.target.value })} /></label>
       <label className="fld">Nome do restaurante<input required minLength={2} maxLength={60} value={pf.restaurante} onChange={(e) => setPf({ ...pf, restaurante: e.target.value })} /></label>
       <button className="btn btn-p">Guardar perfil</button></form>
-    <div className="card noprint" data-s="perfil"><Marca avisar={avisar} /></div>
+    <div className="card noprint" data-s="perfil"><Marca avisar={avisar} onMudou={load} /></div>
+    {falhou && <div className="card noprint" data-s="plano" role="alert"><h3>Mudar de plano</h3>
+      <p>Não foi possível carregar os pacotes. Verifica a internet e tenta de novo.</p>
+      <button className="btn btn-p" onClick={() => carregarPlanos(escolhido)}>Tentar de novo</button>
+      {wa('Olá! Quero mudar de plano no doI.') && <a className="btn btn-g" href={wa('Olá! Quero mudar de plano no doI.')} target="_blank" rel="noopener noreferrer">Pedir a mudança por WhatsApp</a>}</div>}
+    {!info && !falhou && <div className="card noprint" data-s="plano"><h3>Mudar de plano</h3><p>A carregar os pacotes…</p></div>}
     {info && <div className="card noprint" data-s="plano"><h3>Compara os pacotes</h3><Comparar planos={info.planos} actual={plano.id} /></div>}
 
     <div data-s="plano" className="card noprint"><h3>{plano.nome}{plano.expira && <small> · {plano.expirado ? 'expirou' : 'válido até'} {new Date(plano.expira).toLocaleDateString('pt-PT')}</small>}</h3>

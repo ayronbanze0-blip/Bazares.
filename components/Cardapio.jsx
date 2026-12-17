@@ -85,7 +85,7 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
 
   return (
     <div className="app menu" data-tema={r.marca?.tema || 'verde'}>
-      <header className="top"><span className="marca" aria-hidden="true">{r.restaurante.trim().charAt(0).toUpperCase()}</span>
+      <header className="top">{r.marca?.logo ? <img className="marca" src={urlMarca(r.id, 'logo', r.marca.logo)} alt="" style={{ objectFit: 'cover' }} /> : <span className="marca" aria-hidden="true">{r.restaurante.trim().charAt(0).toUpperCase()}</span>}
         <div className="sp"><b>{r.restaurante}</b>{demo && <small>Demonstração</small>}</div>
         {num ? <button className="num-chip" onClick={() => setView('num')} aria-label={`Número ${num}, mudar`}>Nº {num} · mudar</button> : <button className="num-chip" onClick={() => setView('num')}>Escolher número</button>}</header>
       {entrou && cats.length > 1 && <nav className="chips" aria-label="Categorias">{['', ...cats].map((c) => <button key={c} className={c === cat ? 'on' : ''} aria-pressed={c === cat} onClick={() => { setCat(c); setBusca(''); window.scrollTo(0, 0); }}>{c || 'Todos'}</button>)}</nav>}

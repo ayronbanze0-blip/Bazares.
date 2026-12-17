@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Ico from './Ico';
 import { api, apiUpload, fotoUrl, msgErro } from '@/lib/api';
-import { comprimir } from '@/lib/imagem';
+import { prepararImagem } from '@/lib/imagem';
 import { VISUAIS } from '@/lib/visual';
 import Preview from './preview/Preview';
 
@@ -11,35 +11,48 @@ const CAMPOS = [['preco', 'Preço (MT)'], ['qty', 'Já incluído'], ['min', 'Mí
 
 // Cria ou edita um produto. «Personalizável» deixa o cliente escolher ingredientes; o preço base é a soma do que vem incluído.
 // onSave(corpo, id|null) devolve { id } ou { erro }; onFim() fecha e recarrega.
-export default function ProdutoForm({ cats, inicial, onSave, onFim, onClose, maxIngs }) {
-  const edit = !!inicial;
+export default function ProdutoForm({ cats, inicial, onSave, onFim, onClose, onFoto, maxIngs }) {
+  const [id, setId] = useState(inicial?.id || null); // passa a ter valor assim que o produto é criado (permite repetir só a foto)
+  const edit = !!id;
   const [f, setF] = useState({ nome: inicial?.nome || '', cat: inicial?.cat ?? cats[0] ?? '', preco: inicial?.preco ?? '', descr: inicial?.descr || '', custom: !!inicial?.custom });
   const [ings, setIngs] = useState(inicial?.custom && inicial.ings ? inicial.ings.map(({ id, nome, v, preco, qty, min, max }) => ({ id, nome, v, preco, qty, min, max })) : [{ ...VAZIO, qty: 1 }]);
   const [foto, setFoto] = useState(inicial?.foto ? fotoUrl(inicial.id, inicial.foto) : null);
-  const [blob, setBlob] = useState(null);
+  const [blob, setBlob] = useState(null); // foto à espera de ser enviada (produto ainda por criar, ou envio que falhou)
   const [erro, setErro] = useState('');
   const [busy, setBusy] = useState(false);
+  const [envio, setEnvio] = useState(false);
   const setI = (k, key, v) => setIngs(ings.map((i, x) => (x === k ? { ...i, [key]: v } : i)));
 
   async function escolherFoto(e) {
     const file = e.target.files?.[0]; e.target.value = '';
     if (!file) return;
-    setErro('');
+    setErro(''); setEnvio(true);
     try {
-      const b = await comprimir(file);
-      if (edit) { const r = await apiUpload(`/painel/produtos/${inicial.id}/foto`, b); if (!r.ok) return setErro(msgErro(r, 'Não foi possível enviar a foto.')); }
-      setBlob(b); setFoto(URL.createObjectURL(b));
-    } catch { setErro('Não foi possível ler a imagem.'); }
+      const b = await prepararImagem(file, { max: 720, maxKb: 250 });
+      if (edit) { // produto já existe: envia logo e atualiza a lista, sem esperar pelo «Guardar»
+        const r = await apiUpload(`/painel/produtos/${id}/foto`, b);
+        if (!r.ok) { setErro(msgErro(r, 'Não foi possível enviar a foto.')); return; }
+        setBlob(null); onFoto?.();
+      } else setBlob(b);
+      setFoto(URL.createObjectURL(b));
+    } catch (x) { setErro(x?.message || 'Não foi possível ler a imagem.'); }
+    finally { setEnvio(false); }
   }
   async function tirarFoto() {
-    if (edit && foto) { const r = await api(`/painel/produtos/${inicial.id}/foto`, { method: 'DELETE' }); if (!r.ok) return setErro(msgErro(r)); }
+    setErro('');
+    if (edit && foto && !blob) { const r = await api(`/painel/produtos/${id}/foto`, { method: 'DELETE' }); if (!r.ok) return setErro(msgErro(r)); onFoto?.(); }
     setBlob(null); setFoto(null);
   }
   async function submit(e) {
     e.preventDefault(); setBusy(true); setErro('');
-    const r = await onSave({ ...f, preco: Number(f.preco), ings: f.custom ? ings : undefined }, edit ? inicial.id : null);
+    const r = await onSave({ ...f, preco: Number(f.preco), ings: f.custom ? ings : undefined }, id);
     if (r.erro) { setBusy(false); return setErro(r.erro); }
-    if (!edit && blob) await apiUpload(`/painel/produtos/${r.id}/foto`, blob);
+    if (!id) setId(r.id); // o produto já existe: se a foto falhar, «Guardar» de novo só repete a foto
+    if (blob) {
+      const u = await apiUpload(`/painel/produtos/${r.id}/foto`, blob);
+      if (!u.ok) { setBusy(false); onFoto?.(); return setErro(`O produto foi guardado, mas a foto não seguiu: ${msgErro(u, 'tenta de novo.')} Toca em «Guardar produto» para repetir.`); }
+      setBlob(null);
+    }
     setBusy(false); onFim();
   }
   return (
@@ -48,7 +61,7 @@ export default function ProdutoForm({ cats, inicial, onSave, onFim, onClose, max
       <div className="fotoed">
         {foto ? <img className="thumb" src={foto} alt="Foto do produto" width="76" height="76" /> : <span className="thumb vazio" aria-hidden="true"><Ico n="image" s={26} /></span>}
         <div className="row">
-          <label className="btn btn-g btn-sm">{foto ? 'Trocar foto' : 'Adicionar foto'}<input type="file" accept="image/*" hidden onChange={escolherFoto} /></label>
+          <label className="btn btn-g btn-sm" aria-busy={envio}>{envio ? 'A enviar…' : foto ? 'Trocar foto' : 'Adicionar foto'}<input type="file" accept="image/*" hidden disabled={envio} onChange={escolherFoto} /></label>
           {foto && <button type="button" className="btn btn-g btn-sm" onClick={tirarFoto}>Remover</button>}
         </div>
       </div>
@@ -70,7 +83,7 @@ export default function ProdutoForm({ cats, inicial, onSave, onFim, onClose, max
         {ings.length < Math.min(20, maxIngs ?? 20) && <button type="button" className="btn btn-g btn-sm" onClick={() => setIngs([...ings, { ...VAZIO }])}><Ico n="plus" s={18} />Ingrediente</button>}
       </>}
       {erro && <p className="msg" role="alert">{erro}</p>}
-      <div className="row"><button type="button" className="btn btn-g" style={{ flex: 1 }} onClick={onClose}>Cancelar</button><button className="btn btn-p" style={{ flex: 2 }} disabled={busy}>{busy ? 'A guardar…' : 'Guardar produto'}</button></div>
+      <div className="row"><button type="button" className="btn btn-g" style={{ flex: 1 }} onClick={onClose}>Cancelar</button><button className="btn btn-p" style={{ flex: 2 }} disabled={busy || envio}>{busy ? 'A guardar…' : 'Guardar produto'}</button></div>
     </form>
   );
 }

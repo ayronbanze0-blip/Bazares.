@@ -25,7 +25,12 @@ export default function Inicio({ db, user, origin, ir, avisar }) {
     <div className="ord"><h3>Resumo do dia</h3><button className="lnk" onClick={() => ir('stats')}>Ver mais →</button></div>
     <div className="kpis inicio">{[['Pedidos', db.plano.uso.pedidos.v], ['Receita', fmt(db.dia?.receita || 0)], ['Clientes', db.dia?.clientes || 0]].map(([k, v]) =>
       <button className="kpi" key={k} onClick={() => ir('stats')}><small>{k}</small><b>{v}</b></button>)}</div>
-    <p className="bem"><Ico n="check" s={22} /><span><b>Tudo a funcionar bem!</b><small>O teu restaurante está online.</small></span></p>
+    {(() => { // estado real da loja (antes dizia sempre «Tudo a funcionar bem»)
+      const motivo = db.plano.expirado ? 'A subscrição expirou: a loja não aceita pedidos. Renova em Perfil › Plano.' : db.loja?.fechada;
+      return motivo
+        ? <p className="bem" role="status"><Ico n="clock" s={22} /><span><b>Loja fechada para pedidos</b><small>{motivo}</small></span></p>
+        : <p className="bem"><Ico n="check" s={22} /><span><b>Tudo a funcionar bem!</b><small>O teu restaurante está online e a aceitar pedidos.</small></span></p>;
+    })()}
     <div className="card partilha"><h3>O teu cardápio</h3>
       <p>Partilha o link ou imprime o QR Code.</p>
       <div className="atalhos">

@@ -1,39 +1,68 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { api, apiUpload, msgErro, urlMarca } from '@/lib/api';
+import { prepararImagem } from '@/lib/imagem';
 
-// Reduz a imagem no telemóvel antes de enviar.
-async function reduzir(file, max) {
-  const img = await createImageBitmap(file), k = Math.min(1, max / Math.max(img.width, img.height));
-  const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-  // O servidor aceita até 200 kb: baixa a qualidade até caber.
-  const jpeg = (q) => new Promise((ok) => c.toBlob(ok, 'image/jpeg', q));
-  let b = null;
-  for (const q of [0.82, 0.7, 0.58, 0.46, 0.36]) { b = await jpeg(q); if (b && b.size <= 190 * 1024) break; }
-  return b;
-}
+const TEMAS = [['verde', 'Clássico DOI'], ['preto', 'Elegante Preto'], ['madeira', 'Aconchegante Madeira'], ['claro', 'Minimalista Claro'], ['vermelho', 'Vibrante Vermelho'], ['amarelo', 'Tropical Amarelo']];
+// tipo → [rótulo, lado máximo em px, tamanho máximo em kb]
+const IMAGENS = { logo: ['logótipo', 320, 120], capa: ['capa', 960, 250] };
 
-export default function Marca({ avisar }) {
+// Logótipo e capa estão em todos os planos. Tema e descrição só nos planos com `marca` (Pro e Anual).
+export default function Marca({ avisar, onMudou }) {
   const [d, setD] = useState(null);
   const [texto, setTexto] = useState('');
-  useEffect(() => { api('/painel/marca').then((r) => { if (r.ok) { setD(r.data); setTexto(r.data.marca.descricao || ''); } }); }, []);
-  async function enviar(tipo, body) {
-    const url = `/painel/marca/${tipo}`;
-    const r = tipo === 'descricao' || tipo === 'tema' ? await api(url, { method: 'PUT', body }) : await apiUpload(url, body);
-    if (r.ok) { setD((x) => ({ ...x, marca: r.data.marca })); avisar('Cardápio actualizado.', true); } else avisar(msgErro(r));
+  const [ocupado, setOcupado] = useState('');
+  useEffect(() => { api('/painel/marca').then((r) => { if (r.ok) { setD(r.data); setTexto(r.data.marca.descricao || ''); } else avisar(msgErro(r, 'Não foi possível carregar a identidade do cardápio.')); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const guardou = (marca, msg) => { setD((x) => ({ ...x, marca })); avisar(msg, true); onMudou?.(); };
+
+  async function definir(tipo, body) {
+    setOcupado(tipo);
+    const r = await api(`/painel/marca/${tipo}`, { method: 'PUT', body });
+    setOcupado('');
+    if (r.ok) guardou(r.data.marca, 'Cardápio actualizado.'); else avisar(msgErro(r));
   }
-  const escolher = (tipo, max) => async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { await enviar(tipo, await reduzir(f, max)); } catch { avisar('Não foi possível ler a imagem.'); } };
+  async function enviar(tipo, file) {
+    const [nome, max, kb] = IMAGENS[tipo];
+    setOcupado(tipo);
+    try {
+      const blob = await prepararImagem(file, { max, maxKb: kb });
+      const r = await apiUpload(`/painel/marca/${tipo}`, blob);
+      if (r.ok) guardou(r.data.marca, tipo === 'logo' ? 'Logótipo guardado.' : 'Capa guardada.');
+      else avisar(msgErro(r, `Não foi possível enviar o ${nome}.`));
+    } catch (x) { avisar(x?.message || 'Não foi possível ler a imagem.'); }
+    finally { setOcupado(''); }
+  }
+  async function tirar(tipo) {
+    setOcupado(tipo);
+    const r = await api(`/painel/marca/${tipo}`, { method: 'DELETE' });
+    setOcupado('');
+    if (r.ok) guardou(r.data.marca, 'Imagem removida.'); else avisar(msgErro(r));
+  }
+  const escolher = (tipo) => (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) enviar(tipo, f); };
+
   if (!d) return null;
+  const { marca } = d;
   return <>
     <h3>A cara do teu cardápio</h3>
-    {!d.pode ? <p>Logótipo, capa e descrição estão disponíveis nos planos Pro e Anual.</p> : <>
-      <div className="temas" role="group" aria-label="Tema do cardápio">{[['verde', 'Clássico DOI'], ['preto', 'Elegante Preto'], ['madeira', 'Aconchegante Madeira'], ['claro', 'Minimalista Claro'], ['vermelho', 'Vibrante Vermelho'], ['amarelo', 'Tropical Amarelo']].map(([t, n]) => <button type="button" key={t} aria-pressed={(d.marca.tema || 'verde') === t} onClick={() => enviar('tema', { tema: t })}><i data-tema={t} />{n}</button>)}</div>
-      {d.marca.capa && <img className="capa" src={urlMarca(d.id, 'capa', d.marca.capa)} alt="Capa actual" />}
-      {d.marca.logo && <img className="logo-r" src={urlMarca(d.id, 'logo', d.marca.logo)} alt="Logótipo actual" />}
-      <div className="atalhos">{[['logo', 'Escolher logótipo', 320], ['capa', 'Escolher capa', 960]].map(([t, n, m]) => <label className="btn btn-g btn-sm" key={t}>{n}<input type="file" accept="image/*" hidden onChange={escolher(t, m)} /></label>)}</div>
+    <div className="marca-r">
+      {marca.capa ? <img className="capa" src={urlMarca(d.id, 'capa', marca.capa)} alt="Capa actual" /> : null}
+      {marca.logo ? <img className="logo-r" src={urlMarca(d.id, 'logo', marca.logo)} alt="Logótipo actual" /> : null}
+    </div>
+    <div className="atalhos">
+      {Object.entries(IMAGENS).map(([t, [nome]]) => <div key={t} className="row" style={{ gap: 8 }}>
+        <label className="btn btn-g btn-sm" style={{ flex: 1 }} aria-busy={ocupado === t}>
+          {ocupado === t ? 'A enviar…' : marca[t] ? `Trocar ${nome}` : `Escolher ${nome}`}
+          <input type="file" accept="image/*" hidden disabled={!!ocupado} onChange={escolher(t)} />
+        </label>
+        {marca[t] && <button type="button" className="btn btn-g btn-sm" disabled={!!ocupado} onClick={() => tirar(t)} aria-label={`Remover ${nome}`}>Remover</button>}
+      </div>)}
+    </div>
+    <small>O logótipo aparece no topo do cardápio e a capa na página de entrada.</small>
+    {!d.pode ? <p>Tema de cores e descrição curta estão disponíveis nos planos Pro e Anual.</p> : <>
+      <div className="temas" role="group" aria-label="Tema do cardápio">{TEMAS.map(([t, n]) => <button type="button" key={t} aria-pressed={(marca.tema || 'verde') === t} onClick={() => definir('tema', { tema: t })}><i data-tema={t} />{n}</button>)}</div>
       <label className="fld">Descrição curta<input maxLength={160} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ex.: Os melhores hambúrgueres do bairro" /></label>
-      <button type="button" className="btn btn-p" onClick={() => enviar('descricao', { descricao: texto })}>Guardar descrição</button>
+      <button type="button" className="btn btn-p" disabled={!!ocupado} onClick={() => definir('descricao', { descricao: texto })}>Guardar descrição</button>
     </>}
   </>;
 }

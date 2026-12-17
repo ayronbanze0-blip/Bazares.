@@ -8,7 +8,7 @@ import Estatisticas from './Estatisticas';
 import Restaurante from './Restaurante';
 import { Carregando, Modal, useConfirm, useToast } from './ui';
 import { Linha } from './Pedido';
-import { api, fotoUrl, logout, msgErro } from '@/lib/api';
+import { api, fotoUrl, logout, msgErro, urlMarca } from '@/lib/api';
 import { fmt, ativo } from '@/lib/format';
 import { usePedidos } from '@/lib/usePedidos';
 import { ATRASO, EST, NEXT, minutos as min, numPedido, talao } from '@/lib/pedidos';
@@ -64,7 +64,7 @@ export default function Painel({ user }) {
   return (
     <div className="app has-dock">
       {confirmar}{toast}
-      <div className="top noprint"><img className="selo-p" src="/doi-selo.svg" alt="DOI" /><b className="sp">{user.restaurante}</b><button className="ib-btn sino" onClick={() => ir('pedidos')} aria-label="Ver pedidos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4" /></svg>{db.pedidos.some((p) => ['recebido', 'novo'].includes(p.estado)) && <i>{db.pedidos.filter((p) => ['recebido', 'novo'].includes(p.estado)).length}</i>}</button><span className={`live${ligado ? ' on' : ''}`} title={ligado ? 'Pedidos em tempo real' : 'A atualizar de 8 em 8 segundos'}>{ligado ? 'Ao vivo' : 'A reconectar'}</span><button className="ib-btn" onClick={logout} aria-label="Sair" title="Sair"><Ico n="out" s={18} /></button></div>
+      <div className="top noprint">{db.config.logo ? <img className="selo-p" src={urlMarca(user.id, 'logo', db.config.logo)} alt={user.restaurante} style={{ objectFit: 'cover' }} /> : <img className="selo-p" src="/doi-selo.svg" alt="DOI" />}<b className="sp">{user.restaurante}</b><button className="ib-btn sino" onClick={() => ir('pedidos')} aria-label="Ver pedidos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4" /></svg>{db.pedidos.some((p) => ['recebido', 'novo'].includes(p.estado)) && <i>{db.pedidos.filter((p) => ['recebido', 'novo'].includes(p.estado)).length}</i>}</button><span className={`live${ligado ? ' on' : ''}`} title={ligado ? 'Pedidos em tempo real' : 'A atualizar de 8 em 8 segundos'}>{ligado ? 'Ao vivo' : 'A reconectar'}</span><button className="ib-btn" onClick={logout} aria-label="Sair" title="Sair"><Ico n="out" s={18} /></button></div>
       <nav className="tabs dock noprint" aria-label="Painel">{TABS.map(([k, n, i]) => <button key={k} className={`${k === tab ? 'on' : ''}${k === 'menu' ? ' so-desk' : ''}`} aria-current={k === tab ? 'page' : undefined} onClick={() => ir(k)}><Ico n={i} s={22} /><span>{n}</span>{k === 'pedidos' && pend.length > 0 && <span className="n" aria-label={`${pend.length} em curso`}>{pend.length}</span>}</button>)}</nav>
       <main className="wrap pv wide" id="conteudo">
         {erro && <p className="msg" role="alert">{erro}</p>}
@@ -112,7 +112,7 @@ export default function Painel({ user }) {
             </div>))}</div>
           {!db.produtos.length && <p className="empty">Ainda não tens produtos. Toca em «Novo produto».</p>}
           <Modal aberto={!!form} onClose={() => setForm(null)} className="dlg dlg-l" label="Produto">
-            {form && <ProdutoForm key={form.id || 'novo'} cats={cats} inicial={form.id ? form : null} maxIngs={db.plano.ingredientes} onSave={guardar} onFim={() => { setForm(null); load(); }} onClose={() => setForm(null)} />}
+            {form && <ProdutoForm key={form.id || 'novo'} cats={cats} inicial={form.id ? form : null} maxIngs={db.plano.ingredientes} onFoto={load} onSave={guardar} onFim={() => { setForm(null); load(); }} onClose={() => setForm(null)} />}
           </Modal>
         </>}
 
