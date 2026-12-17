@@ -21,7 +21,7 @@ function Loader() {
     if (dm) return setD({ demo: true, r: { id: dm[0], restaurante: dm[1] }, numeros: { max: 30, ocupados: [] }, produtos: MENUS[dm[2]] });
     api(`/cardapio/${encodeURIComponent(id)}`).then((r) => (r.ok ? setD({ r: r.data.r, numeros: r.data.numeros, produtos: r.data.produtos, loja: r.data.loja }) : setErro(r.status === 404 ? 'Restaurante não encontrado.' : 'Não foi possível carregar o cardápio.')));
   }, [id]);
-  if (erro) return <main className="auth"><div className="card" style={{ display: 'grid', gap: 14 }}><h1 style={{ fontSize: '1.6rem' }}>{erro}</h1><button className="btn btn-p" onClick={() => location.reload()}>Tentar de novo</button><Link className="btn btn-g" href="/">Voltar ao início</Link></div></main>;
+  if (erro) return <main className="auth"><div className="card" style={{ display: 'grid', gap: 14 }}><h1 style={{ fontSize: 'var(--fs-2xl)' }}>{erro}</h1><button className="btn btn-p" onClick={() => location.reload()}>Tentar de novo</button><Link className="btn btn-g" href="/">Voltar ao início</Link></div></main>;
   if (!d) return <Carregando />;
   return <Cardapio key={id} {...d} mesaInicial={mesaInicial} />;
 }
