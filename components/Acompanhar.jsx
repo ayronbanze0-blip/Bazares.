@@ -5,9 +5,9 @@ import { useLive } from '@/lib/live';
 import { numPedido } from '@/lib/format';
 import { useConfirm } from './ui';
 
-// O cliente vê o seu pedido a avançar: Recebido → Em preparação → Pronto (sem recarregar a página).
+// O cliente vê o seu pedido a avançar: Recebido → Em preparação → Pronto → Entregue (sem recarregar a página).
 // Enquanto está só "Recebido" pode cancelá-lo.
-const PASSOS = [['recebido', 'Recebido'], ['preparacao', 'Em preparação'], ['pronto', 'Pronto']];
+const PASSOS = [['recebido', 'Recebido'], ['preparacao', 'Em preparação'], ['pronto', 'Pronto'], ['entregue', 'Entregue']];
 
 export default function Acompanhar({ pedidos, setPedidos }) {
   const [pedir, confirmar] = useConfirm();
@@ -16,8 +16,7 @@ export default function Acompanhar({ pedidos, setPedidos }) {
   const ks = chaves.join(',');
 
   const aplicar = useCallback((lista) => setPedidos((cur) => cur
-    .map((p) => { const n = lista.find((x) => x.chave === p.chave); return n ? { ...p, estado: n.estado, num: n.num ?? p.num } : p; })
-    .filter((p) => p.estado !== 'entregue')), [setPedidos]);
+    .map((p) => { const n = lista.find((x) => x.chave === p.chave); return n ? { ...p, estado: n.estado, num: n.num ?? p.num, at: n.updatedAt ? new Date(n.updatedAt).getTime() : n.estado !== p.estado || !p.at ? Date.now() : p.at } : p; })), [setPedidos]);
 
   const refrescar = useCallback(async () => {
     if (!ks) return;
@@ -49,10 +48,12 @@ export default function Acompanhar({ pedidos, setPedidos }) {
         </div>);
       const i = Math.max(0, PASSOS.findIndex(([k]) => k === (p.estado === 'novo' ? 'recebido' : p.estado)));
       return (
-        <div key={p.chave} className={`card trk${p.estado === 'pronto' ? ' done' : ''}`} role="status" aria-live="polite">
+        <div key={p.chave} className={`card trk${['pronto', 'entregue'].includes(p.estado) ? ' done' : ''}`} role="status" aria-live="polite">
           <b>Pedido #{numPedido(p)} · Nº {p.mesa}</b>
           <ol className="steps">{PASSOS.map(([k, n], x) => <li key={k} className={x < i ? 'ok' : x === i ? 'on' : ''}>{n}</li>)}</ol>
-          <small>{p.estado === 'pronto' ? 'O teu pedido está pronto! Já vamos levá-lo ao teu número.' : p.estado === 'preparacao' ? 'A cozinha está a preparar o teu pedido.' : 'Recebemos o teu pedido.'}</small>
+          <small>{p.estado === 'entregue' ? 'Pedido entregue. Bom apetite!' : p.estado === 'pronto' ? 'O teu pedido está pronto! Já vamos levá-lo ao teu número.' : p.estado === 'preparacao' ? 'A cozinha está a preparar o teu pedido.' : 'Recebemos o teu pedido.'}</small>
+          {p.at && <small>Actualizado às {new Date(p.at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</small>}
+          {p.estado === 'entregue' && <div className="row"><button className="btn btn-g btn-sm" onClick={() => setPedidos((c) => c.filter((x) => x.chave !== p.chave))}>Fechar</button></div>}
           {['recebido', 'novo'].includes(p.estado) && <div className="row"><button className="btn btn-g btn-sm" onClick={() => cancelar(p)}>Cancelar pedido</button></div>}
         </div>
       );

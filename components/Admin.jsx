@@ -5,7 +5,7 @@ import { Modal, useConfirm, useToast } from './ui';
 import { api, apiBlob, logout, msgErro } from '@/lib/api';
 import { fmt } from '@/lib/format';
 
-const PLANOS = ['free', 'basico', 'pro', 'business'];
+const PLANOS = ['free', 'basico', 'pro', 'anual', 'business'];
 const dia = (d) => (d ? new Date(d).toLocaleDateString('pt-PT') : '—');
 const dh = (d) => new Date(d).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' });
 const TABS = [['resumo', 'Resumo'], ['restaurantes', 'Restaurantes'], ['ativacoes', 'Ativações'], ['pagamentos', 'Pagamentos'], ['registo', 'Registo']];
@@ -157,7 +157,8 @@ function Ativacoes({ precos, avisar, pedir, recarregarTudo, versao }) {
   const [lista, setLista] = useState(null);
   const [todas, setTodas] = useState(false);
   const [valores, setValores] = useState({});
-  const carregar = useCallback(async () => { const r = await api(`/admin/solicitacoes${todas ? '?estado=todas' : ''}`); if (r.ok) setLista(r.data.solicitacoes); }, [todas]);
+  const [codigo, setCodigo] = useState('');
+  const carregar = useCallback(async () => { const r = await api(`/admin/solicitacoes${codigo.length === 7 ? `?codigo=${codigo}` : todas ? '?estado=todas' : ''}`); if (r.ok) setLista(r.data.solicitacoes); }, [todas, codigo]);
   useEffect(() => { carregar(); }, [carregar, versao]);
   async function decidir(s, acao) {
     if (acao === 'recusar' && !(await pedir({ titulo: 'Recusar pedido?', texto: `${s.user.restaurante} é avisado de que o pagamento não foi confirmado.`, ok: 'Recusar', perigo: true }))) return;
@@ -167,12 +168,13 @@ function Ativacoes({ precos, avisar, pedir, recarregarTudo, versao }) {
   return <>
     <div className="ord"><h2>Pedidos de ativação</h2><label className="chk"><input type="checkbox" checked={todas} onChange={(e) => setTodas(e.target.checked)} />Ver todos</label></div>
     <p><small>Confirma o pagamento no teu telemóvel e aprova. O restaurante avisa pelo painel que já pagou.</small></p>
+    <input placeholder="Pesquisar código (XXX-XXX)" aria-label="Pesquisar por código" maxLength={7} autoCapitalize="characters" value={codigo} onChange={(e) => { const c = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); setCodigo(c.length > 3 ? `${c.slice(0, 3)}-${c.slice(3)}` : c); }} />
     {!lista && <div className="sk-wrap"><i className="sk" style={{ height: 110 }} /></div>}
     {lista?.map((s) => { const esperado = (precos[s.plano] || 0) * s.meses; return (
       <div className="card pf" key={s.id}>
-        <div className="ord"><div><b>{s.user.restaurante}</b><br /><small>{s.user.email}</small></div><span className={`badge${s.estado === 'aprovada' ? ' livre' : s.estado === 'recusada' ? ' late' : ''}`}>{s.estado}</span></div>
+        <div className="ord"><div><b>{s.user.nome} · {s.referencia || 'sem código'}</b><br /><small>{s.user.restaurante} · {s.user.email}</small></div><span className={`badge${s.estado === 'aprovada' ? ' livre' : s.estado === 'recusada' ? ' late' : ''}`}>{s.estado === 'pendente' ? 'Pago, à espera da confirmação' : s.estado}</span></div>
         <div className="ord"><span>Plano <b>{s.plano}</b> · {s.meses} {s.meses === 1 ? 'mês' : 'meses'}</span><b>{fmt(esperado)}</b></div>
-        <small>{s.referencia ? `Referência: ${s.referencia} · ` : ''}pedido em {dh(s.createdAt)}</small>
+        <small>Pedido em {dh(s.createdAt)}</small>
         {s.estado === 'pendente' && <>
           <label className="fld">Valor recebido (MT)<input type="number" min="0" inputMode="numeric" placeholder={`Automático: ${esperado} MT`} value={valores[s.id] || ''} onChange={(e) => setValores({ ...valores, [s.id]: e.target.value })} /></label>
           <div className="row"><button className="btn btn-g btn-sm" style={{ flex: 1 }} onClick={() => decidir(s, 'recusar')}>Recusar</button><button className="btn btn-p btn-sm" style={{ flex: 1 }} onClick={() => decidir(s, 'aprovar')}>Aprovar e ativar</button></div></>}

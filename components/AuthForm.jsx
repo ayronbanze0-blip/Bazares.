@@ -42,6 +42,7 @@ export default function AuthForm({ modo }) {
       <form onSubmit={submit} className="card">
         <Logo />
         <h1>{t.h}</h1>
+        {modo === 'registo' && <ul className="ganhos"><li>Cardápio digital com QR Code</li><li>Pedidos em tempo real</li><li>Começas grátis</li></ul>}
         {coz && <p>Usa o email do restaurante e o PIN definido pelo dono no painel.</p>}
         {novo && <>
           <label className="fld">O teu nome<input name="nome" autoComplete="name" required maxLength={60} /></label>

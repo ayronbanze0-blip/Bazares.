@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import QR from './QR';
+import Marca from './Marca';
 import { api, msgErro } from '@/lib/api';
 import { PAGAMENTO, wa } from '@/lib/config';
 import { fmt } from '@/lib/format';
@@ -14,21 +15,30 @@ function Uso({ nome, u }) {
     {u.pct >= 100 ? <small className="aviso full">Limite atingido.</small> : u.pct >= 80 ? <small className="aviso">Perto do limite ({u.pct}%).</small> : null}</div>;
 }
 
+const LINHAS = [['Pedidos por dia', 'pedidosDia'], ['Produtos', 'produtos'], ['Categorias', 'categorias'], ['Histórico (dias)', 'historicoDias'], ['Horas por dia', 'horasMax'], ['Ecrã da cozinha', 'cozinha'], ['Estatísticas', 'estatisticas'], ['Exportar vendas', 'exportar'], ['Pausar pedidos', 'pausa'], ['Logótipo e capa', 'marca']];
+const valor = (v) => (v === null ? 'Ilimitado' : v === true ? 'Sim' : v === false || v === 'nao' || v === undefined ? '—' : v === 'basicas' ? 'Básicas' : v === 'completas' ? 'Completas' : v);
+function Comparar({ planos, actual }) {
+  return <div className="cmp">{planos.map((p) => <details key={p.id} open={p.id === actual || p.id === 'anual'} className={p.id === 'anual' ? 'top-p' : ''}>
+    <summary><b>{p.nome}{p.id === actual && <span className="badge">Actual</span>}</b><span>{p.preco ? `${fmt(p.preco)}/${p.periodo > 1 ? 'ano' : 'mês'}` : 'Grátis'}</span></summary>
+    {LINHAS.map(([n, k]) => <div className="ord" key={k}><span>{n}</span><b>{valor(p[k])}</b></div>)}</details>)}</div>;
+}
+
 const FUSOS = [['Africa/Maputo', 'Moçambique (Maputo)'], ['Africa/Johannesburg', 'África do Sul'], ['Africa/Luanda', 'Angola'], ['Europe/Lisbon', 'Portugal'], ['UTC', 'UTC']];
 
-export default function Restaurante({ db, user, origin, acao, avisar, load }) {
+export default function Restaurante({ db, user, origin, acao, avisar, load, sec0 = '' }) {
   const { plano, config } = db;
   const [hr, setHr] = useState({ a: config.horario[0], f: config.horario[1] });
   const [nome, setNome] = useState(user.restaurante);
   const [tz, setTz] = useState(config.tz);
   const [pin, setPin] = useState('');
+  const [sec, setSec] = useState(['perfil', 'rest', 'plano', 'seg'].includes(sec0) ? sec0 : 'perfil');
+  const [pf, setPf] = useState({ nome: user.nome || '', restaurante: user.restaurante });
   const [sn, setSn] = useState({ atual: '', nova: '' });
   const [planos, setPlanos] = useState([]);
   const [info, setInfo] = useState(null);
   const [escolhido, setEscolhido] = useState('');
   const [sel, setSel] = useState('');
   const [mesesP, setMesesP] = useState(1);
-  const [ref, setRef] = useState('');
   const link = `${origin}/cardapio?id=${user.id}`;
 
   useEffect(() => {
@@ -39,67 +49,86 @@ export default function Restaurante({ db, user, origin, acao, avisar, load }) {
   useEffect(() => { setHr({ a: config.horario[0], f: config.horario[1] }); }, [config.horario]);
 
   const guardar = async (body, ok) => { const r = await acao(body); if (r.ok) avisar(ok, true); return r; };
+  async function perfil(e) {
+    e.preventDefault();
+    const r = await api('/auth/perfil', { method: 'POST', body: pf });
+    if (r.ok) location.reload(); else avisar(msgErro(r));
+  }
   async function senha(e) {
     e.preventDefault();
     const r = await api('/auth/senha', { method: 'POST', body: sn });
     if (r.ok) { setSn({ atual: '', nova: '' }); avisar('Palavra-passe alterada.', true); } else avisar(msgErro(r));
   }
   const pl = planos.find((p) => p.id === sel);
-  const zap = pl && wa(`Olá! Já paguei o plano ${pl.nome} (${Number(mesesP) || 1} ${Number(mesesP) === 1 ? 'mês' : 'meses'}, ${fmt(pl.preco * (Number(mesesP) || 1))}) para o número ${info?.pagamento?.numero || PAGAMENTO}. Restaurante: ${user.restaurante}. Email: ${user.email}.${ref ? ` Referência: ${ref}.` : ''}`);
+  const sol = config.solicitacao;
+  const numero = info?.pagamento?.numero || PAGAMENTO;
+  const zap = sol && wa(`Oi, chamo-me ${user.nome}, efectuei o pagamento do serviço doI com o código ${sol.referencia}.`);
   async function solicitar() {
-    const r = await api('/painel/plano/solicitar', { method: 'POST', body: { plano: sel, meses: Number(mesesP) || 1, referencia: ref } });
-    if (r.ok) { avisar('Pedido enviado. Envia também a confirmação ao suporte pelo WhatsApp.', true); setRef(''); load(); } else avisar(msgErro(r));
+    const r = await api('/painel/plano/solicitar', { method: 'POST', body: { plano: sel, meses: Number(mesesP) || 1 } });
+    if (r.ok) { avisar('Código gerado. Envia-o agora pelo WhatsApp.', true); load(); } else avisar(msgErro(r));
   }
   const fusos = FUSOS.some(([v]) => v === config.tz) ? FUSOS : [[config.tz, config.tz], ...FUSOS];
 
-  return <div className="rest">
-    <h2>Restaurante</h2>
+  return <div className="rest" data-v={sec}>
+    <h2 className="noprint">Definições</h2>
+    <div className="seg noprint" role="group" aria-label="Secções">{[['perfil', 'Perfil'], ['rest', 'Restaurante'], ['plano', 'Plano'], ['seg', 'Segurança']].map(([k, n]) => <button key={k} className={k === sec ? 'on' : ''} aria-pressed={k === sec} onClick={() => setSec(k)}>{n}</button>)}</div>
+    <form className="card noprint" data-s="perfil" onSubmit={perfil}><h3>O teu perfil</h3>
+      <small>{user.email}</small>
+      <label className="fld">O teu nome<input required minLength={2} maxLength={60} value={pf.nome} onChange={(e) => setPf({ ...pf, nome: e.target.value })} /></label>
+      <label className="fld">Nome do restaurante<input required minLength={2} maxLength={60} value={pf.restaurante} onChange={(e) => setPf({ ...pf, restaurante: e.target.value })} /></label>
+      <button className="btn btn-p">Guardar perfil</button></form>
+    <div className="card noprint" data-s="perfil"><Marca avisar={avisar} /></div>
+    {info && <div className="card noprint" data-s="plano"><h3>Compara os pacotes</h3><Comparar planos={info.planos} actual={plano.id} /></div>}
 
-    <div className="card noprint"><h3>{plano.nome}{plano.expira && <small> · {plano.expirado ? 'expirou' : 'válido até'} {new Date(plano.expira).toLocaleDateString('pt-PT')}</small>}</h3>
+    <div data-s="plano" className="card noprint"><h3>{plano.nome}{plano.expira && <small> · {plano.expirado ? 'expirou' : 'válido até'} {new Date(plano.expira).toLocaleDateString('pt-PT')}</small>}</h3>
       <p>Utilização do plano</p>
       <Uso nome="Pedidos hoje" u={plano.uso.pedidos} /><Uso nome="Produtos ativos" u={plano.uso.produtos} /><Uso nome="Categorias" u={plano.uso.categorias} /></div>
 
-    {planos.length > 0 && <div className="card noprint"><h3>Mudar de plano</h3>
-      {config.solicitacao ? <p className="msg ok" role="status">Pedido enviado: plano {config.solicitacao.plano} ({config.solicitacao.meses} {config.solicitacao.meses === 1 ? 'mês' : 'meses'}). O suporte confirma o pagamento e ativa a tua conta.</p> : <>
+    {planos.length > 0 && <div data-s="plano" className="card noprint"><h3>Mudar de plano</h3>
+      {sol ? <div className="codigo" role="status">
+        <small>O teu código de identificação</small>
+        <b>{sol.referencia}</b>
+        <button className="lnk" onClick={() => navigator.clipboard?.writeText(sol.referencia).then(() => avisar('Código copiado.', true))}>Copiar código</button>
+        <span className="badge">Pago, à espera da confirmação</span>
+        <a className="btn btn-p" href={zap} target="_blank" rel="noopener noreferrer">Enviar código no WhatsApp</a>
+        <small>Anexa o comprovativo na mesma conversa. O plano {sol.plano} é activado depois da confirmação.</small>
+      </div> : <>
         <ol className="passos">
-          <li>Escolhe o plano e paga para o número <b>{info?.pagamento?.numero || PAGAMENTO}</b>.</li>
-          <li>Envia a confirmação do pagamento ao suporte.</li>
-          <li>Ativamos o plano assim que confirmarmos.</li>
+          <li>Escolhe o pacote.</li>
+          <li>Paga o valor para o número <b>{numero}</b>.</li>
+          <li>Gera o teu código e envia-o com o comprovativo.</li>
         </ol>
         {escolhido && <small>Escolheste o plano {escolhido} ao criar a conta.</small>}
         <div className="g2">
-          <label className="fld">Plano<select value={sel} onChange={(e) => setSel(e.target.value)}>{planos.map((p) => <option key={p.id} value={p.id}>{p.nome} · {fmt(p.preco)}/mês</option>)}</select></label>
-          <label className="fld">Meses<input type="number" min="1" max="12" value={mesesP} onChange={(e) => setMesesP(e.target.value)} /></label>
+          <label className="fld">Pacote<select value={sel} onChange={(e) => setSel(e.target.value)}>{planos.map((p) => <option key={p.id} value={p.id}>{p.nome} · {fmt(p.preco)}/{p.periodo > 1 ? 'ano' : 'mês'}</option>)}</select></label>
+          {!(pl?.periodo > 1) && <label className="fld">Meses<input type="number" min="1" max="12" value={mesesP} onChange={(e) => setMesesP(e.target.value)} /></label>}
         </div>
-        {pl && <div className="ord"><span>A pagar</span><b>{fmt(pl.preco * (Number(mesesP) || 1))}</b></div>}
-        <label className="fld">Referência do pagamento (opcional)<input maxLength={80} value={ref} onChange={(e) => setRef(e.target.value)} placeholder="ID da transação" /></label>
-        <div className="row wrap" style={{ marginTop: 10 }}>
-          <button className="btn btn-p btn-sm" disabled={!pl} onClick={solicitar}>Já paguei</button>
-          {zap && <a className="btn btn-g btn-sm" href={zap} target="_blank" rel="noopener noreferrer">Enviar confirmação no WhatsApp</a>}
-        </div></>}
+        {pl && <div className="ord"><span>A pagar</span><b>{fmt(pl.preco * (pl.periodo > 1 ? 1 : Number(mesesP) || 1))}</b></div>}
+        <button className="btn btn-p" disabled={!pl} onClick={solicitar}>Já paguei, gerar código</button>
+      </>}
       {plano.expirado || plano.id === 'free' ? null : <small>Plano atual: {plano.nome}{plano.expira ? `, válido até ${new Date(plano.expira).toLocaleDateString('pt-PT')}` : ''}.</small>}</div>}
 
-    <div className="card noprint"><h3>Horário de pedidos</h3>
+    <div data-s="rest" className="card noprint"><h3>Horário de pedidos</h3>
       {config.horarioFixo ? <p>Das {config.horario[0]}h às {config.horario[1]}h (fixo neste plano). Fora deste horário o menu fica visível, mas não aceita pedidos.</p> : <>
         <p>Máximo de {config.horasMax} horas por dia, no fuso do restaurante.</p>
         <div className="g2"><label className="fld">Abre (h)<input type="number" min="0" max="23" value={hr.a} onChange={(e) => setHr({ ...hr, a: e.target.value })} /></label><label className="fld">Fecha (h)<input type="number" min="1" max="24" value={hr.f} onChange={(e) => setHr({ ...hr, f: e.target.value })} /></label></div>
         <button className="btn btn-g btn-sm" style={{ marginTop: 10 }} onClick={() => guardar({ kind: 'loja', horaAbre: Number(hr.a), horaFecha: Number(hr.f) }, 'Horário guardado.')}>Guardar horário</button></>}
       {plano.pausa && <div className="ord" style={{ marginTop: 12 }}><span>Pausar pedidos</span><button className={`sw${config.pausado ? ' on' : ''}`} role="switch" aria-checked={config.pausado} aria-label="Pausar pedidos" onClick={() => acao({ kind: 'loja', pausado: !config.pausado })} /></div>}</div>
 
-    <div className="card noprint"><h3>Dados do restaurante</h3>
+    <div data-s="rest" className="card noprint"><h3>Dados do restaurante</h3>
       <label className="fld">Nome<input value={nome} maxLength={60} onChange={(e) => setNome(e.target.value)} /></label>
       <label className="fld">Fuso horário<select value={tz} onChange={(e) => setTz(e.target.value)}>{fusos.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
       <small>O fuso define quando começa o «hoje» e o horário de pedidos.</small>
       <button className="btn btn-g btn-sm" style={{ marginTop: 10 }} disabled={!nome.trim() || (nome === user.restaurante && tz === config.tz)} onClick={async () => { const r = await guardar({ kind: 'restaurante', restaurante: nome, tz }, 'Dados guardados.'); if (r.ok) location.reload(); }}>Guardar</button></div>
 
-    <div className="card"><h3>QR Code único</h3><p>Um só QR para todo o restaurante. O cliente escolhe o seu número ao abrir o cardápio.</p>
+    <div data-s="rest" className="card"><h3>QR Code único</h3><p>Um só QR para todo o restaurante. O cliente escolhe o seu número ao abrir o cardápio.</p>
       {origin && <QR value={link} size={200} />}<input readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Ligação do cardápio" />
       <button className="btn btn-g btn-sm noprint" style={{ marginTop: 10 }} onClick={() => window.print()}>Imprimir</button></div>
 
-    <div className="card noprint"><h3>Números dos clientes</h3><p>Quantos números (mesas ou fichas) o cliente pode escolher, de 1 a 100.</p>
+    <div data-s="rest" className="card noprint"><h3>Números dos clientes</h3><p>Quantos números (mesas ou fichas) o cliente pode escolher, de 1 a 100.</p>
       <input key={config.maxNumeros} type="number" min="1" max="100" defaultValue={config.maxNumeros} aria-label="Quantidade de números" onBlur={async (e) => { const v = Number(e.target.value); if (v !== config.maxNumeros) { const r = await acao({ kind: 'config', maxNumeros: v }); if (!r.ok) e.target.value = config.maxNumeros; } }} /></div>
 
-    <div className="card noprint"><h3>Acesso da cozinha</h3>
+    <div data-s="seg" className="card noprint"><h3>Acesso da cozinha</h3>
       {plano.cozinha ? <>
         <p>A cozinha entra em <b>{origin}/cozinha/entrar</b> com o email da conta e um PIN. Só vê e avança pedidos.</p>
         <label className="fld">{config.pinCozinha ? 'Novo PIN (4 a 8 números)' : 'PIN (4 a 8 números)'}<input value={pin} inputMode="numeric" pattern="[0-9]{4,8}" maxLength={8} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} autoComplete="off" /></label>
@@ -108,7 +137,7 @@ export default function Restaurante({ db, user, origin, acao, avisar, load }) {
           {config.pinCozinha && <button className="btn btn-g btn-sm" onClick={() => guardar({ kind: 'cozinha', pin: '' }, 'Acesso da cozinha desativado.')}>Desativar</button>}</div></>
         : <p>O acesso separado da cozinha está nos planos pagos.</p>}</div>
 
-    <form className="card noprint" onSubmit={senha}><h3>Palavra-passe</h3>
+    <form data-s="seg" className="card noprint" onSubmit={senha}><h3>Palavra-passe</h3>
       <label className="fld">Atual<input type="password" autoComplete="current-password" value={sn.atual} onChange={(e) => setSn({ ...sn, atual: e.target.value })} required /></label>
       <label className="fld">Nova (mínimo 8)<input type="password" autoComplete="new-password" minLength={8} value={sn.nova} onChange={(e) => setSn({ ...sn, nova: e.target.value })} required /></label>
       <button className="btn btn-g btn-sm" style={{ marginTop: 10 }}>Alterar palavra-passe</button></form>

@@ -34,7 +34,7 @@ export default function Estatisticas({ plano, avisar }) {
     a.href = URL.createObjectURL(r.blob); a.download = `doi-vendas-${dias}-dias.csv`; a.click(); URL.revokeObjectURL(a.href);
   }
 
-  if (bloqueado) return <div className="card"><h3>Estatísticas</h3><p>O {plano.nome} não inclui estatísticas. Estão disponíveis nos planos pagos (separador Restaurante › Mudar de plano).</p></div>;
+  if (bloqueado) return <div className="card"><h3>Estatísticas</h3><p>O {plano.nome} não inclui estatísticas. Estão disponíveis nos planos pagos (Perfil › Plano › Mudar de plano).</p></div>;
   return <>
     <div className="ord"><h2>Estatísticas</h2>
       <div className="seg" role="group" aria-label="Período">{opcoes.map((x) => <button key={x} className={x === dias ? 'on' : ''} aria-pressed={x === dias} onClick={() => setDias(x)}>{x} dias</button>)}</div></div>

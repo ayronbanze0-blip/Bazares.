@@ -15,4 +15,7 @@ const P = {
 export default function Ico({ n, s = 22 }) {
   return <svg className="ico" width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d={P[n]} /></svg>;
 }
-export const Logo = () => <Link href="/" className="logo" aria-label="doI — início">do<i>I</i></Link>;
+// claro = versão branca, para fundos pretos (rodapé).
+export function Logo({ claro = false }) {
+  return <span className="logo-doi"><img src={claro ? '/doi-logo-branco.svg' : '/doi-logo.svg'} alt="DOI" height="28" /></span>;
+}

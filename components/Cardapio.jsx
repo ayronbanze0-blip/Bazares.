@@ -7,7 +7,7 @@ import { comVisual } from '@/lib/visual';
 import Acompanhar from './Acompanhar';
 import { Modal } from './ui';
 import { fmt } from '@/lib/format';
-import { api, fotoUrl, msgErro } from '@/lib/api';
+import { api, fotoUrl, msgErro, urlMarca } from '@/lib/api';
 
 // Estado guardado no telemóvel por restaurante: número escolhido, carrinho e chave anti-duplicado.
 const ls = {
@@ -27,6 +27,10 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
   const [ped, setPed] = useState([]); // pedidos em curso deste telemóvel, para acompanhar em tempo real
   const [st, setSt] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [busca, setBusca] = useState('');
+  const [entrou, setEntrou] = useState(false);
+  const [cat, setCat] = useState('');
+  const [enviado, setEnviado] = useState(null);
   const pronto = useRef(false);
   const chave = useRef(null);
 
@@ -44,6 +48,9 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
   const total = cart.reduce((s, i) => s + i.preco * i.qty, 0);
   const qtd = cart.reduce((s, i) => s + i.qty, 0);
   const cats = [...new Set(produtos.map((p) => p.cat))];
+  const limpo = (t) => String(t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const visiveis = produtos.filter((p) => limpo(`${p.nome} ${p.desc} ${p.cat}`).includes(limpo(busca.trim())));
+  useEffect(() => { if (!enviado) return; const t = setTimeout(() => setEnviado(null), 2600); return () => clearTimeout(t); }, [enviado]);
   const add = (i) => {
     setCart((c) => (!i.ings && c.some((x) => x.produtoId === i.produtoId && !x.ings)
       ? c.map((x) => (x.produtoId === i.produtoId && !x.ings ? { ...x, qty: Math.min(10, x.qty + 1) } : x))
@@ -68,7 +75,7 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
       if (res.status === 0) return setSt({ erro: 'Sem ligação. Verifica a internet e toca de novo: o pedido não será duplicado.' });
       if (!res.ok) return setSt({ erro: msgErro(res, 'Não foi possível enviar o pedido. Tenta novamente.') });
       const nr = res.data.num ?? res.data.id;
-      setSt({ ok: `Pedido #${nr} recebido. Número ${num}.` });
+      setEnviado({ nr, num });
       setPed((x) => [...x, { id: res.data.id, num: res.data.num ?? null, chave: chave.current, mesa: num, estado: 'recebido' }].slice(-5));
       setCart([]); setObs(''); setView(null);
       chave.current = novaChave(); ls.set(K + 'k', chave.current); // próximo pedido = nova chave
@@ -77,27 +84,47 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
   }
 
   return (
-    <div className="app menu">
+    <div className="app menu" data-tema={r.marca?.tema || 'verde'}>
       <header className="top"><span className="marca" aria-hidden="true">{r.restaurante.trim().charAt(0).toUpperCase()}</span>
         <div className="sp"><b>{r.restaurante}</b>{demo && <small>Demonstração</small>}</div>
         {num ? <button className="num-chip" onClick={() => setView('num')} aria-label={`Número ${num}, mudar`}>Nº {num} · mudar</button> : <button className="num-chip" onClick={() => setView('num')}>Escolher número</button>}</header>
-      {cats.length > 1 && <nav className="chips" aria-label="Categorias">{cats.map((c, i) => <a key={c} href={`#c${i}`}>{c}</a>)}</nav>}
+      {entrou && cats.length > 1 && <nav className="chips" aria-label="Categorias">{['', ...cats].map((c) => <button key={c} className={c === cat ? 'on' : ''} aria-pressed={c === cat} onClick={() => { setCat(c); setBusca(''); window.scrollTo(0, 0); }}>{c || 'Todos'}</button>)}</nav>}
       <main className="wrap pv" id="conteudo" style={{ paddingBottom: 90 }}>
+        {!entrou && <section className="entrada">
+          <button className="partilhar" aria-label="Partilhar" onClick={() => (navigator.share ? navigator.share({ title: r.restaurante, url: location.href }) : navigator.clipboard?.writeText(location.href))?.catch(() => {})}><Ico n="out" s={18} /></button>
+          {r.marca?.capa ? <img className="heroi" src={urlMarca(r.id, 'capa', r.marca.capa)} alt="" /> : <div className="heroi" />}
+          {r.marca?.logo ? <img className="selo" src={urlMarca(r.id, 'logo', r.marca.logo)} alt="" /> : <span className="selo">{r.restaurante.trim().charAt(0).toUpperCase()}</span>}
+          <h1>{r.restaurante}</h1>
+          {r.marca?.descricao && <p>{r.marca.descricao}</p>}
+          <p className="estado"><Ico n="clock" s={18} />{loja?.fechada ? 'Fechado para pedidos' : 'Aberto para pedidos'}</p>
+          <button className="btn btn-p" onClick={() => setEntrou(true)}>Entrar no Cardápio →</button>
+          <img className="por" src={r.marca?.tema === 'preto' ? '/doi-logo-branco.svg' : '/doi-logo.svg'} alt="Feito com DOI" />
+        </section>}
         {loja?.fechada && <p className="msg" role="status">{loja.fechada} Podes ver o menu, mas não enviar pedidos.</p>}
         {st?.ok && <p className="msg ok" role="status">{st.ok}</p>}
         {st?.erro && !view && <p className="msg" role="alert">{st.erro}</p>}
         {!demo && ped.length > 0 && <Acompanhar pedidos={ped} setPedidos={setPed} />}
-        {cats.map((c, i) => <section key={c} id={`c${i}`} className="cat"><h3>{c}</h3>
-          {produtos.filter((p) => p.cat === c).map((p) => (
-            <div className="card ord prod" key={p.id}>
-              {p.foto ? <img className="thumb" src={fotoUrl(p.id, p.foto)} alt="" width="72" height="72" loading="lazy" decoding="async" />
+        {entrou && <><input type="search" placeholder="Pesquisar no cardápio" aria-label="Pesquisar no cardápio" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        {!visiveis.length && <p className="empty">Não encontrámos “{busca}”.</p>}
+        {!cat && !busca.trim() && cats.length > 1 ? <div className="catlist">{cats.map((c) => { const f = produtos.find((p) => p.cat === c && p.foto); const l = produtos.filter((p) => p.cat === c); return <button key={c} onClick={() => setCat(c)}>
+          {f ? <img src={fotoUrl(f.id, f.foto)} alt="" loading="lazy" /> : <span>{c.charAt(0)}</span>}<div><b>{c}</b><small>{l.slice(0, 3).map((p) => p.nome).join(', ')}{l.length > 3 ? '…' : ''}</small><em>desde {fmt(Math.min(...(l.some((p) => p.ativo !== false) ? l.filter((p) => p.ativo !== false) : l).map((p) => p.preco)))}</em></div><i aria-hidden="true">›</i></button>; })}</div>
+        : cats.filter((c) => busca.trim() || !cat || c === cat).map((c) => visiveis.some((p) => p.cat === c) && <section key={c} className="cat">{cat === c && !busca.trim() ? (() => { const f = produtos.find((p) => p.cat === c && p.foto); return <div className="cat-hero" style={f ? { backgroundImage: `linear-gradient(rgba(0,0,0,.55), transparent 60%), url(${fotoUrl(f.id, f.foto)})` } : undefined}><button onClick={() => setCat('')} aria-label="Voltar ao menu">‹</button><h2>{c}</h2></div>; })() : <h3>{c}</h3>}
+          {visiveis.filter((p) => p.cat === c).map((p) => (
+            <div className={`card ord prod${p.foto ? ' comfoto' : ''}${p.ativo === false ? ' esgotado' : ''}`} key={p.id}>
+              {p.foto ? <img className="thumb" src={fotoUrl(p.id, p.foto)} alt="" width="640" height="400" loading="lazy" decoding="async" />
                 : p.custom && p.ings ? <span className="mini g" aria-hidden="true"><Preview ings={p.ings} estilo={p.estilo} animado={false} /></span> : null}
               <div className="pi"><b>{p.nome}</b>{p.custom && <span className="tag-c"><Ico n="sparkle" s={12} />Monta</span>}<br /><small>{p.desc}</small></div>
               <div className="rt"><b>{fmt(p.preco)}</b>
-                {p.custom ? <button className="btn btn-p btn-sm" onClick={() => setCz(p)} aria-label={`Montar ${p.nome}`}>Montar</button>
-                  : <button className="btn btn-g btn-sm" onClick={() => add({ produtoId: p.id, nome: p.nome, preco: p.preco, qty: 1 })} aria-label={`Adicionar ${p.nome}`}>Adicionar</button>}</div>
-            </div>))}</section>)}
+                {p.ativo === false ? <span className="badge">Indisponível</span> : p.custom ? <button className="btn btn-p btn-sm" onClick={() => setCz(p)} aria-label={`Montar ${p.nome}`}>Montar</button>
+                  : <button className="btn btn-g btn-sm" onClick={() => add({ produtoId: p.id, nome: p.nome, preco: p.preco, qty: 1 })} aria-label={`Adicionar ${p.nome}`}>+</button>}</div>
+            </div>))}</section>)}</>}
       </main>
+
+      {enviado && <div className="sucesso" role="status" onClick={() => setEnviado(null)}>
+        <svg viewBox="0 0 52 52" width="96" height="96" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-15" /></svg>
+        <h2>Pedido enviado!</h2>
+        <p>O restaurante recebeu o pedido #{enviado.nr}. Número {enviado.num}.</p>
+      </div>}
 
       <Modal aberto={!!cz} onClose={() => setCz(null)} className="builder" label="Montar produto">
         {cz && <Builder key={cz.id} produto={cz} restaurante={r.restaurante} onAdd={add} onClose={() => setCz(null)} />}
