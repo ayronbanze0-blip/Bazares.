@@ -1,10 +1,10 @@
-import { Sora, Inter } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import './globals.css';
 import { SITE } from '@/lib/config';
 
 // Fontes servidas pelo próprio site (sem pedido bloqueante ao Google Fonts).
-// Sora nos títulos e números; Inter no texto corrido e nos campos.
-const head = Sora({ subsets: ['latin'], variable: '--f-head', display: 'swap' });
+// Inter nos títulos, nos números e no texto corrido.
+const head = Inter({ subsets: ['latin'], variable: '--f-head', display: 'swap' });
 const body = Inter({ subsets: ['latin'], variable: '--f-body', display: 'swap' });
 
 const titulo = 'doI — O teu restaurante. Uma nova experiência.';
@@ -18,7 +18,7 @@ export const metadata = {
   openGraph: { title: titulo, description: descricao, type: 'website', locale: 'pt_MZ', siteName: 'doI' },
   twitter: { card: 'summary_large_image', title: titulo, description: descricao },
 };
-export const viewport = { themeColor: '#ffffff', width: 'device-width', initialScale: 1 };
+export const viewport = { themeColor: '#0a0a0c', colorScheme: 'light', width: 'device-width', initialScale: 1 };
 
 export default function Layout({ children }) {
   return (

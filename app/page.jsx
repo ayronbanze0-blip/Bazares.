@@ -15,8 +15,8 @@ const FEATS = [
   ['clock', 'Pedidos atrasados', 'Vê o que está há demasiado tempo à espera.'], ['search', 'Histórico', 'Pesquisa pedidos já entregues.'],
 ];
 const PLANOS = [
-  ['Free', '0', 'Para experimentar.', ['1 QR Code permanente', '30 pedidos por dia', '15 produtos · 3 categorias', 'Horário 6h–12h', 'Histórico de 3 dias']],
-  ['Básico', '399', 'Para usar todos os dias.', ['100 pedidos por dia', '50 produtos · 10 categorias', 'Horário personalizado (até 12h)', 'Vendas por dia', 'Acesso da cozinha com PIN', 'Histórico de 30 dias']],
+  ['Free', '0', 'Para experimentar.', ['1 QR Code permanente', '5 pedidos por dia', '5 produtos · 1 categoria', 'Só das 9h às 12h', 'Histórico de 1 dia']],
+  ['Básico', '399', 'Para usar todos os dias.', ['40 pedidos por dia', '25 produtos · 5 categorias', 'Horário personalizado (até 12h)', 'Vendas por dia', 'Acesso da cozinha com PIN', 'Histórico de 7 dias']],
   ['Pro', '699', 'Operação completa.', ['Pedidos e produtos ilimitados', 'Funcionamento 24 horas', 'Pausar pedidos', 'Estatísticas por hora e mais vendidos', 'Exportar vendas em CSV', 'Histórico ilimitado'], true],
 ];
 
@@ -32,7 +32,7 @@ export default function Home() {
       <main id="conteudo">
         <section className="hero"><div className="wrap hero-g"><div>
           <span className="eyebrow"><i />Digital Order Interface</span>
-          <h1>O teu restaurante. Uma nova experiência.</h1>
+          <h1>O teu restaurante. <span className="r">Uma nova experiência.</span></h1>
           <p className="lead">Digitaliza o teu cardápio, recebe pedidos e permite que cada cliente personalize os seus pratos. Tudo numa única plataforma.</p>
           <div className="cta-row"><Link className="btn btn-p" href="/registo">Começar gratuitamente</Link><Link className="btn btn-g" href="/cardapio?id=demo&mesa=4">Ver cardápio de demonstração</Link></div>
           <p className="note">Feito para fast foods, restaurantes, cafetarias, hamburguerias e pizzarias.</p>
@@ -91,7 +91,7 @@ export default function Home() {
 
         <section id="precos"><div className="wrap">
           <h2>Planos que crescem contigo.</h2>
-          <p className="lead">Começa grátis. Para um plano pago, pagas para o número {PAGAMENTO} e envias a confirmação ao suporte. Ativamos a tua conta assim que confirmarmos.</p>
+          <p className="lead">Começa grátis. Para um plano pago, pagas para o número {PAGAMENTO}, geras o teu código no painel e envia-lo com o comprovativo por WhatsApp.</p>
           <div className="plans">{PLANOS.map(([n, p, d, l, hot]) => (
             <div className={`pl${hot ? ' hot' : ''}`} key={n}>
               {hot && <span className="rb">Mais escolhido</span>}
@@ -101,6 +101,15 @@ export default function Home() {
             </div>))}</div>
           <p className="lead" style={{ marginTop: 28 }}>Precisas de várias filiais ou de ajuda para começar? {wa('Olá! Quero saber mais sobre o doI para o meu restaurante.') ? <a className="ul" href={wa('Olá! Quero saber mais sobre o doI para o meu restaurante.')} target="_blank" rel="noopener noreferrer">Fala connosco no WhatsApp</a> : <Link className="ul" href="/registo">Cria a conta e fala connosco no painel</Link>}.</p>
         </div></section>
+        <section id="perguntas"><div className="wrap faq"><h2>Perguntas frequentes</h2>
+          {[['O cliente precisa de instalar uma app?', 'Não. Lê o QR Code e o cardápio abre no browser do telemóvel.'],
+            ['O cliente precisa de criar conta?', 'Não. Só o dono do restaurante cria conta.'],
+            ['Preciso de um QR Code por mesa?', 'Não. Há um só QR Code por restaurante; o cliente escolhe o seu número ao pedir.'],
+            ['Como pago um plano?', 'Escolhes o pacote no painel, pagas, geras o teu código e envia-lo por WhatsApp com o comprovativo. O plano é activado depois da confirmação.'],
+            ['O que se pode fazer no plano Free?', 'Serve para testar: até 5 pedidos por dia e 5 produtos.'],
+            ['E se o plano expirar?', 'A loja deixa de aceitar pedidos até renovares. Os teus dados continuam guardados.']].map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+        </div></section>
+
         <section style={{ paddingTop: 24 }}><div className="cta"><div className="wrap">
           <h2>O próximo passo do teu restaurante começa aqui.</h2>
           <p>Cria a conta grátis e configura o teu cardápio em minutos. Sem instalar nada.</p>
@@ -110,7 +119,7 @@ export default function Home() {
 
       <footer><div className="wrap">
         <div className="fg">
-          <div><Logo /><p style={{ marginTop: 10, maxWidth: '34ch', fontSize: '.95rem' }}>Digital Order Interface: pedidos digitais para restaurantes, da mesa à cozinha.</p></div>
+          <div><Logo claro /><p style={{ marginTop: 10, maxWidth: '34ch', fontSize: '.95rem' }}>Digital Order Interface: pedidos digitais para restaurantes, da mesa à cozinha.</p></div>
           <div><h4>Sobre a doI</h4><ul><li><a href="#restaurantes">Para restaurantes</a></li><li><a href="#como-funciona">Como funciona</a></li><li><a href="#precos">Preços</a></li></ul></div>
           <div><h4>Funcionalidades</h4><ul><li><a href="#funcionalidades">Cardápio e pedidos</a></li><li><a href="#personalizacao">Personalização</a></li><li><a href="#painel">Painel</a></li><li><Link href="/cardapio?id=demo">Cardápio de demonstração</Link></li></ul></div>
           <div><h4>Conta</h4><ul><li><Link href="/registo">Criar conta</Link></li><li><Link href="/login">Entrar</Link></li><li><Link href="/termos">Termos de utilização</Link></li><li><Link href="/privacidade">Privacidade</Link></li></ul></div>
