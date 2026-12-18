@@ -1,5 +1,6 @@
 import { Inter } from 'next/font/google';
 import './globals.css';
+import './kit.css';
 import { SITE } from '@/lib/config';
 
 // Fontes servidas pelo próprio site (sem pedido bloqueante ao Google Fonts).

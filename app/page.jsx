@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { DEMOS, TIPOS, demoProduto } from '@/lib/demo';
 import Preview from '@/components/preview/Preview';
 import NavAuth from '@/components/NavAuth';
+import { Button, PricingCard } from '@/components/kit';
 
 const FEATS = [
   ['book', 'Cardápio digital', 'Altera preços e pratos em segundos.'], ['sliders', 'Personalização', 'O cliente monta o prato e vê o preço.'],
@@ -34,7 +35,7 @@ export default function Home() {
           <span className="eyebrow"><i />Digital Order Interface</span>
           <h1>O teu restaurante. <span className="r">Uma nova experiência.</span></h1>
           <p className="lead">Digitaliza o teu cardápio, recebe pedidos e permite que cada cliente personalize os seus pratos. Tudo numa única plataforma.</p>
-          <div className="cta-row"><Link className="btn btn-p" href="/registo">Começar gratuitamente</Link><Link className="btn btn-g" href="/cardapio?id=demo&mesa=4">Ver cardápio de demonstração</Link></div>
+          <div className="cta-row"><Button  href="/registo">Começar gratuitamente</Button><Button variant="outline"  href="/cardapio?id=demo&mesa=4">Ver cardápio de demonstração</Button></div>
           <p className="note">Feito para fast foods, restaurantes, cafetarias, hamburguerias e pizzarias.</p>
           <ol className="flow" aria-label="Do cliente à cozinha">{['Chegou', 'Escaneou', 'Escolheu', 'Pediu', 'Pronto', 'Comeu'].map((x) => <li key={x}>{x}</li>)}</ol>
         </div>
@@ -85,7 +86,7 @@ export default function Home() {
         <section id="painel"><div className="wrap">
           <h2>O teu dia, num só painel.</h2>
           <p className="lead">Pedidos ao vivo, cozinha em tablet, vendas e produtos que mais saem.</p>
-          <div className="cta-row"><Link className="btn btn-p" href="/registo">Criar conta gratuita</Link><Link className="btn btn-g" href="/cardapio?id=burger-casa">Ver o cardápio do cliente</Link></div>
+          <div className="cta-row"><Button  href="/registo">Criar conta gratuita</Button><Button variant="outline"  href="/cardapio?id=burger-casa">Ver o cardápio do cliente</Button></div>
           <DashPreview />
         </div></section>
 
@@ -93,12 +94,7 @@ export default function Home() {
           <h2>Planos que crescem contigo.</h2>
           <p className="lead">Começa grátis. Para um plano pago, pagas para o número {PAGAMENTO}, geras o teu código no painel e envia-o com o comprovativo por WhatsApp.</p>
           <div className="plans">{PLANOS.map(([n, p, d, l, hot]) => (
-            <div className={`pl${hot ? ' hot' : ''}`} key={n}>
-              {hot && <span className="rb">Mais escolhido</span>}
-              <h3>{n}</h3><p>{d}</p><div className="price">{p} <small>MT/mês</small></div>
-              <ul>{l.map((x) => <li key={x}><Ico n="check" s={20} />{x}</li>)}</ul>
-              <Link className={`btn ${hot ? 'btn-p' : 'btn-g'}`} href={n === 'Free' ? '/registo' : `/registo?plano=${encodeURIComponent(n)}`}>{n === 'Free' ? 'Começar grátis' : `Escolher ${n}`}</Link>
-            </div>))}</div>
+            <PricingCard key={n} nome={n} descricao={d} preco={p} itens={l} destaque={!!hot} href={n === 'Free' ? '/registo' : `/registo?plano=${encodeURIComponent(n)}`} cta={n === 'Free' ? 'Começar grátis' : `Escolher ${n}`} />))}</div>
           <p className="lead" style={{ marginTop: 28 }}>Precisas de várias filiais ou de ajuda para começar? {wa('Olá! Quero saber mais sobre o doI para o meu restaurante.') ? <a className="ul" href={wa('Olá! Quero saber mais sobre o doI para o meu restaurante.')} target="_blank" rel="noopener noreferrer">Fala connosco no WhatsApp</a> : <Link className="ul" href="/registo">Cria a conta e fala connosco no painel</Link>}.</p>
         </div></section>
         <section id="perguntas"><div className="wrap faq"><h2>Perguntas frequentes</h2>
@@ -113,7 +109,7 @@ export default function Home() {
         <section style={{ paddingTop: 24 }}><div className="cta"><div className="wrap">
           <h2>O próximo passo do teu restaurante começa aqui.</h2>
           <p>Cria a conta grátis e configura o teu cardápio em minutos. Sem instalar nada.</p>
-          <Link className="btn" href="/registo">Começar com a doI</Link>
+          <Button  href="/registo">Começar com a doI</Button>
         </div></div></section>
       </main>
 
