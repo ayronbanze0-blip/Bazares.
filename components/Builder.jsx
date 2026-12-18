@@ -6,6 +6,7 @@ import Preview from './preview/Preview';
 import { comVisual, estiloDe, mudancas } from '@/lib/visual';
 import { fmt } from '@/lib/format';
 import { musica, tocar, vibrar } from '@/lib/som';
+import { Button } from './kit';
 
 // Construtor de pratos: o cliente mexe nos ingredientes e vê, ao vivo, a ilustração do que vai receber.
 // Em ecrã cheio dentro de uma <dialog> (cardápio) ou embutido numa página (`inline`, na landing).
@@ -104,7 +105,7 @@ export default function Builder({ produto, restaurante, onAdd, onClose, inline =
 
       <footer className="bd-foot">
         <div className="bd-tot"><small>Total</small><b>{fmt(total)}</b></div>
-        <button type="button" className="btn btn-p bd-ok" onClick={concluir}>{labelOk}</button>
+        <Button className="bd-ok" type="button"  onClick={concluir}>{labelOk}</Button>
       </footer>
     </div>
   );

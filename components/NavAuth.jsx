@@ -2,9 +2,10 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getToken } from '@/lib/api';
+import { Button } from './kit';
 
 export default function NavAuth() {
   const [on, setOn] = useState(false);
   useEffect(() => setOn(!!getToken()), []);
-  return <div className="row">{on ? <Link className="btn btn-p btn-sm" href="/painel">Abrir painel</Link> : <><Link className="btn btn-g btn-sm" href="/login">Entrar</Link><Link className="btn btn-p btn-sm" href="/registo">Começar</Link></>}</div>;
+  return <div className="row">{on ? <Button size="sm"  href="/painel">Abrir painel</Button> : <><Button variant="outline" size="sm"  href="/login">Entrar</Button><Button size="sm"  href="/registo">Começar</Button></>}</div>;
 }

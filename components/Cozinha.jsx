@@ -6,6 +6,7 @@ import { Carregando, useConfirm, useToast } from './ui';
 import { usePedidos } from '@/lib/usePedidos';
 import { ATRASO, NEXT, hora, minutos, numPedido, estadoBase } from '@/lib/pedidos';
 import { logout, msgErro } from '@/lib/api';
+import { Button, InfoCard, OrderCard } from './kit';
 
 // doI Kitchen: três colunas (recebido → em preparação → pronto), botões grandes para tablet.
 const COLS = [['recebido', 'Recebido'], ['preparacao', 'Em preparação'], ['pronto', 'Pronto']];
@@ -25,9 +26,9 @@ export default function Cozinha({ user }) {
       {confirmar}{aviso}
       <div className="top"><Logo claro /><b className="sp">{user.restaurante} · Cozinha</b>
         <span className={`live${ligado ? ' on' : ''}`}>{ligado ? 'Ao vivo' : 'A reconectar'}</span>
-        {user.role !== 'cozinha' && <Link className="btn btn-g btn-sm" href="/painel">Painel</Link>}
-        <button className="btn btn-g btn-sm" onClick={logout}>Sair</button></div>
-      {erro && <p className="msg" role="alert" style={{ margin: 12 }}>{erro}</p>}
+        {user.role !== 'cozinha' && <Button variant="outline" size="sm"  href="/painel">Painel</Button>}
+        <Button variant="outline" size="sm"  onClick={logout}>Sair</Button></div>
+      {erro && <InfoCard tone="erro" style={{ margin: 12 }}>{erro}</InfoCard>}
       <main className="kb" id="conteudo">
         {COLS.map(([k, nome]) => {
           const lista = db.pedidos.filter((p) => estadoBase(p.estado) === k);
@@ -35,15 +36,10 @@ export default function Cozinha({ user }) {
             <section key={k} className={`kc ${k}`} aria-label={nome}>
               <h2>{nome} <span>{lista.length}</span></h2>
               {lista.map((p) => {
-                const m = minutos(p), atrasado = k !== 'pronto' && m >= ATRASO;
                 return (
-                  <article key={p.id} className={`card kcard${atrasado ? ' late' : ''}`}>
-                    <div className="kh"><b className="kn">Nº {p.mesa}</b><span>#{numPedido(p)}</span><small>{hora(p.createdAt)} · {m} min</small></div>
-                    {atrasado && <span className="badge late">Atrasado</span>}
-                    <div className="kcorpo"><Desenhos p={p} grande /><div className="ki"><Itens p={p} /></div></div>
-                    <button className={`btn ${k === 'pronto' ? 'btn-g' : 'btn-p'} kbtn`} onClick={() => acao({ kind: 'pedido', id: p.id, de: p.estado })}>{k === 'pronto' ? 'Entregue' : NEXT[k]}</button>
-                    <button className="lnk kcancel" onClick={() => cancelar(p)}>Cancelar pedido</button>
-                  </article>
+                  <OrderCard key={p.id} grande numero={numPedido(p)} mesa={p.mesa} estado={p.estado} criadoEm={p.createdAt} hora={hora(p.createdAt)} atrasoMin={ATRASO}
+                    corpo={<div className="k-ord__c"><Desenhos p={p} grande /><div className="ki"><Itens p={p} /></div></div>}
+                    acoes={<><Button size="lg" variant={k === 'pronto' ? 'outline' : 'primary'} onClick={() => acao({ kind: 'pedido', id: p.id, de: p.estado })}>{k === 'pronto' ? 'Entregue' : NEXT[k]}</Button><Button variant="ghost" onClick={() => cancelar(p)}>Cancelar pedido</Button></>} />
                 );
               })}
               {!lista.length && <p className="empty">Sem pedidos</p>}

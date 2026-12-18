@@ -4,6 +4,7 @@ import { api, msgErro } from '@/lib/api';
 import { useLive } from '@/lib/live';
 import { numPedido } from '@/lib/format';
 import { useConfirm } from './ui';
+import { Button, Card, InfoCard } from './kit';
 
 // O cliente vê o seu pedido a avançar: Recebido → Em preparação → Pronto → Entregue (sem recarregar a página).
 // Enquanto está só "Recebido" pode cancelá-lo.
@@ -39,13 +40,13 @@ export default function Acompanhar({ pedidos, setPedidos }) {
 
   return <>
     {confirmar}
-    {erro && <p className="msg" role="alert">{erro}</p>}
+    {erro && <InfoCard tone="erro">{erro}</InfoCard>}
     {pedidos.map((p) => {
       if (p.estado === 'cancelado') return (
-        <div key={p.chave} className="card trk cancel" role="status">
+        <Card key={p.chave}  className="trk cancel" role="status">
           <b>Pedido #{numPedido(p)} cancelado</b>
-          <div className="row"><button className="btn btn-g btn-sm" onClick={() => setPedidos((c) => c.filter((x) => x.chave !== p.chave))}>Fechar</button></div>
-        </div>);
+          <div className="row"><Button variant="outline" size="sm"  onClick={() => setPedidos((c) => c.filter((x) => x.chave !== p.chave))}>Fechar</Button></div>
+        </Card>);
       const i = Math.max(0, PASSOS.findIndex(([k]) => k === (p.estado === 'novo' ? 'recebido' : p.estado)));
       return (
         <div key={p.chave} className={`card trk${['pronto', 'entregue'].includes(p.estado) ? ' done' : ''}`} role="status" aria-live="polite">
@@ -53,8 +54,8 @@ export default function Acompanhar({ pedidos, setPedidos }) {
           <ol className="steps">{PASSOS.map(([k, n], x) => <li key={k} className={x < i ? 'ok' : x === i ? 'on' : ''}>{n}</li>)}</ol>
           <small>{p.estado === 'entregue' ? 'Pedido entregue. Bom apetite!' : p.estado === 'pronto' ? 'O teu pedido está pronto! Já vamos levá-lo ao teu número.' : p.estado === 'preparacao' ? 'A cozinha está a preparar o teu pedido.' : 'Recebemos o teu pedido.'}</small>
           {p.at && <small>Atualizado às {new Date(p.at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</small>}
-          {p.estado === 'entregue' && <div className="row"><button className="btn btn-g btn-sm" onClick={() => setPedidos((c) => c.filter((x) => x.chave !== p.chave))}>Fechar</button></div>}
-          {['recebido', 'novo'].includes(p.estado) && <div className="row"><button className="btn btn-g btn-sm" onClick={() => cancelar(p)}>Cancelar pedido</button></div>}
+          {p.estado === 'entregue' && <div className="row"><Button variant="outline" size="sm"  onClick={() => setPedidos((c) => c.filter((x) => x.chave !== p.chave))}>Fechar</Button></div>}
+          {['recebido', 'novo'].includes(p.estado) && <div className="row"><Button variant="outline" size="sm"  onClick={() => cancelar(p)}>Cancelar pedido</Button></div>}
         </div>
       );
     })}

@@ -6,6 +6,7 @@ import { api, setToken, msgErro } from '@/lib/api';
 import { wa } from '@/lib/config';
 import { Logo } from './Ico';
 import { TIPOS } from '@/lib/demo';
+import { Button, Checkbox, InfoCard, Input, Selector } from './kit';
 
 const TXT = {
   login: { h: 'Entra na tua conta', b: 'Entrar', url: '/auth/login' },
@@ -39,29 +40,25 @@ export default function AuthForm({ modo }) {
   const ajuda = wa('Olá! Preciso de ajuda para repor a palavra-passe da minha conta doI.');
   return (
     <main className="auth" id="conteudo">
-      <form onSubmit={submit} className="card">
+      <form onSubmit={submit} className="k-card k-card--default k-card--p-md">
         <Logo />
         <h1>{t.h}</h1>
         {modo === 'registo' && <ul className="ganhos"><li>Cardápio digital com QR Code</li><li>Pedidos em tempo real</li><li>Começas grátis</li></ul>}
         {coz && <p>Usa o email do restaurante e o PIN definido pelo dono no painel.</p>}
         {novo && <>
-          <label className="fld">O teu nome<input name="nome" autoComplete="name" required maxLength={60} /></label>
-          <label className="fld">Nome do restaurante<input name="restaurante" autoComplete="organization" required maxLength={60} /></label>
-          <label className="fld">Tipo de negócio<select name="tipo">{Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+          <Input label="O teu nome" name="nome" autoComplete="name" required maxLength={60} />
+          <Input label="Nome do restaurante" name="restaurante" autoComplete="organization" required maxLength={60} />
+          <Selector label="Tipo de negócio" name="tipo">{Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Selector>
         </>}
-        <label className="fld">Email<input name="email" type="email" autoComplete="email" inputMode="email" required /></label>
+        <Input label="Email" name="email" type="email" autoComplete="email" inputMode="email" required />
         {coz
-          ? <label className="fld">PIN<input name="pin" type="password" inputMode="numeric" pattern="[0-9]{4,8}" autoComplete="one-time-code" required /></label>
-          : <label className="fld">Palavra-passe
-              <span className="pw"><input name="senha" type={ver ? 'text' : 'password'} minLength={novo ? 8 : 1} autoComplete={novo ? 'new-password' : 'current-password'} required />
-                <button type="button" className="lnk" onClick={() => setVer(!ver)} aria-pressed={ver}>{ver ? 'Esconder' : 'Mostrar'}</button></span>
-              {novo && <small>Pelo menos 8 caracteres.</small>}
-            </label>}
-        {novo && <label className="chk"><input type="checkbox" name="termos" required />
-          <span>Li e aceito os <Link href="/termos" target="_blank">Termos</Link> e a <Link href="/privacidade" target="_blank">Política de privacidade</Link>.</span></label>}
-        {cheio && <p className="msg" role="alert">Atingimos o limite de restaurantes nesta fase. Fala com o suporte para entrares na lista de espera.</p>}
-        {erro && <p className="msg" role="alert">{erro}</p>}
-        <button className="btn btn-p" disabled={pend || cheio}>{pend ? 'A processar…' : t.b}</button>
+          ? <Input label="PIN" name="pin" type="password" inputMode="numeric" pattern="[0-9]{4,8}" autoComplete="one-time-code" required />
+          : <Input label="Palavra-passe" name="senha" type={ver ? 'text' : 'password'} minLength={novo ? 8 : 1} autoComplete={novo ? 'new-password' : 'current-password'} required hint={novo ? 'Pelo menos 8 caracteres.' : undefined}
+              right={<button type="button" className="k-input__act" onClick={() => setVer(!ver)} aria-pressed={ver}>{ver ? 'Esconder' : 'Mostrar'}</button>} />}
+        {novo && <Checkbox name="termos" required>Li e aceito os <Link href="/termos" target="_blank">Termos</Link> e a <Link href="/privacidade" target="_blank">Política de privacidade</Link>.</Checkbox>}
+        {cheio && <InfoCard tone="erro">Atingimos o limite de restaurantes nesta fase. Fala com o suporte para entrares na lista de espera.</InfoCard>}
+        {erro && <InfoCard tone="erro">{erro}</InfoCard>}
+        <Button type="submit"  disabled={pend || cheio}>{pend ? 'A processar…' : t.b}</Button>
         <p className="alt">
           {novo ? <>Já tens conta? <Link href="/login">Entrar</Link></> : coz ? <>És o dono? <Link href="/login">Entrar no painel</Link></> : <>Ainda não tens conta? <Link href="/registo">Criar conta</Link></>}
         </p>

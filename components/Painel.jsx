@@ -12,6 +12,7 @@ import { api, fotoUrl, logout, msgErro, urlMarca } from '@/lib/api';
 import { fmt, ativo } from '@/lib/format';
 import { usePedidos } from '@/lib/usePedidos';
 import { ATRASO, EST, NEXT, minutos as min, numPedido, talao } from '@/lib/pedidos';
+import { BentoGrid, Button, Card, Dialog, InfoCard, Input, MetricCard, NavBar, SearchBar, Selector, Toggle } from './kit';
 
 const TABS = [['inicio', 'Início', 'store'], ['pedidos', 'Pedidos', 'receipt'], ['menu', 'Menu', 'book'], ['stats', 'Estatísticas', 'chart'], ['restaurante', 'Perfil', 'sliders']];
 
@@ -65,55 +66,55 @@ export default function Painel({ user }) {
     <div className="app has-dock">
       {confirmar}{toast}
       <div className="top noprint">{db.config.logo ? <img className="selo-p" src={urlMarca(user.id, 'logo', db.config.logo)} alt={user.restaurante} style={{ objectFit: 'cover' }} /> : <img className="selo-p" src="/doi-selo.svg" alt="DOI" />}<b className="sp">{user.restaurante}</b><button className="ib-btn sino" onClick={() => ir('pedidos')} aria-label="Ver pedidos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4" /></svg>{db.pedidos.some((p) => ['recebido', 'novo'].includes(p.estado)) && <i>{db.pedidos.filter((p) => ['recebido', 'novo'].includes(p.estado)).length}</i>}</button><span className={`live${ligado ? ' on' : ''}`} title={ligado ? 'Pedidos em tempo real' : 'A atualizar de 8 em 8 segundos'}>{ligado ? 'Ao vivo' : 'A reconectar'}</span><button className="ib-btn" onClick={logout} aria-label="Sair" title="Sair"><Ico n="out" s={18} /></button></div>
-      <nav className="tabs dock noprint" aria-label="Painel">{TABS.map(([k, n, i]) => <button key={k} className={`${k === tab ? 'on' : ''}${k === 'menu' ? ' so-desk' : ''}`} aria-current={k === tab ? 'page' : undefined} onClick={() => ir(k)}><Ico n={i} s={22} /><span>{n}</span>{k === 'pedidos' && pend.length > 0 && <span className="n" aria-label={`${pend.length} em curso`}>{pend.length}</span>}</button>)}</nav>
+      <NavBar className="k-dock noprint" label="Painel" value={tab} onChange={ir} items={TABS.map(([k, n, i]) => ({ id: k, label: n, icon: i, cls: k === 'menu' ? 'so-desk' : '', badge: k === 'pedidos' ? pend.length : 0 }))} />
       <main className="wrap pv wide" id="conteudo">
-        {erro && <p className="msg" role="alert">{erro}</p>}
-        {db.plano.expirado && <p className="msg" role="alert">A subscrição expirou: a loja não aceita novos pedidos. Renova para reativar (Perfil › Plano).</p>}
-        {aviso && <p className="msg ok" role="status">{aviso}</p>}
+        {erro && <InfoCard tone="erro">{erro}</InfoCard>}
+        {db.plano.expirado && <InfoCard tone="erro">A subscrição expirou: a loja não aceita novos pedidos. Renova para reativar (Perfil › Plano).</InfoCard>}
+        {aviso && <InfoCard tone="ok">{aviso}</InfoCard>}
 
         {tab === 'pedidos' && <>
-          <div className="kpis">{[['Pedidos hoje', h.length], ['Vendas do dia', fmt(vendas)], ['Pendentes', pend.length], ['Ticket médio', fmt(h.length ? Math.round(vendas / h.length) : 0)]].map(([k, v]) => <div className="kpi" key={k}><small>{k}</small><b>{v}</b></div>)}</div>
-          <div className="ord"><h2>Em curso</h2><Link className="btn btn-g btn-sm" href="/cozinha">Abrir cozinha</Link></div>
+          <BentoGrid>{[['Pedidos hoje', h.length, 'receipt'], ['Vendas do dia', fmt(vendas), 'chart'], ['Pendentes', pend.length, 'clock'], ['Ticket médio', fmt(h.length ? Math.round(vendas / h.length) : 0), 'trend']].map(([k, v, i], n) => <MetricCard key={k} label={k} valor={v} icon={i} tone={n === 1 ? 'dark' : 'default'} />)}</BentoGrid>
+          <div className="ord"><h2>Em curso</h2><Button variant="outline" size="sm"  href="/cozinha">Abrir cozinha</Button></div>
           <div className="ords">{pend.map((p) => (
             <Linha p={p} key={p.id}>
               {min(p) >= ATRASO && <span className="badge late">Atrasado · {min(p)} min</span>}
               <span className="badge">{EST[p.estado]}</span>
-              <button className="btn btn-p btn-sm" onClick={() => acao({ kind: 'pedido', id: p.id, de: p.estado })}>{NEXT[p.estado]}</button>
-              <button className="btn btn-g btn-sm" onClick={() => cancelar(p)}>Cancelar</button>
-              <button className="btn btn-g btn-sm" onClick={() => imprimir(p)}>Talão</button>
+              <Button size="sm"  onClick={() => acao({ kind: 'pedido', id: p.id, de: p.estado })}>{NEXT[p.estado]}</Button>
+              <Button variant="outline" size="sm"  onClick={() => cancelar(p)}>Cancelar</Button>
+              <Button variant="outline" size="sm"  onClick={() => imprimir(p)}>Talão</Button>
             </Linha>))}</div>
           {!pend.length && <p className="empty">Sem pedidos em curso. Os novos aparecem aqui automaticamente.</p>}
 
-          <details className="card" open={hist.aberto} onToggle={(e) => e.currentTarget.open !== hist.aberto && setHist((x) => ({ ...x, aberto: e.currentTarget.open }))}><summary><b>Histórico de pedidos</b>{db.plano.historicoDias ? <small> · últimos {db.plano.historicoDias} dias</small> : null}</summary>
-            <input placeholder="Pesquisar por nº do pedido ou número do cliente" inputMode="numeric" value={hist.q} onChange={(e) => setHist((x) => ({ ...x, q: e.target.value }))} aria-label="Pesquisar pedidos" style={{ margin: '12px 0' }} />
+          <details className="k-card k-card--default k-card--p-md" open={hist.aberto} onToggle={(e) => e.currentTarget.open !== hist.aberto && setHist((x) => ({ ...x, aberto: e.currentTarget.open }))}><summary><b>Histórico de pedidos</b>{db.plano.historicoDias ? <small> · últimos {db.plano.historicoDias} dias</small> : null}</summary>
+            <SearchBar className="k-gap" placeholder="Pesquisar por nº do pedido ou número do cliente" label="Pesquisar pedidos" inputMode="numeric" value={hist.q} onChange={(v) => setHist((x) => ({ ...x, q: v }))} />
             {hist.pedidos.map((p) => <Linha p={p} key={p.id}><span className={`badge${p.estado === 'cancelado' ? ' late' : ' livre'}`}>{EST[p.estado]}</span></Linha>)}
             {!hist.pedidos.length && <p className="empty">Sem resultados.</p>}
-            {hist.pedidos.length < hist.total && <button className="btn btn-g btn-sm" onClick={() => carregarHist(hist.q, hist.p + 1)}>Carregar mais</button>}
+            {hist.pedidos.length < hist.total && <Button variant="outline" size="sm"  onClick={() => carregarHist(hist.q, hist.p + 1)}>Carregar mais</Button>}
           </details>
         </>}
 
         {tab === 'menu' && <>
-          <div className="ord"><h2>Menu</h2>{cheio && <small>Limite de produtos ativos do plano atingido.</small>}<button className="btn btn-p btn-sm" disabled={cheio} onClick={() => setForm({})}>Novo produto</button></div>
+          <div className="ord"><h2>Menu</h2>{cheio && <small>Limite de produtos ativos do plano atingido.</small>}<Button size="sm"  disabled={cheio} onClick={() => setForm({})}>Novo produto</Button></div>
           {db.produtos.length > 0 && <div className="filtros">
-            <input type="search" placeholder="Pesquisar produto" aria-label="Pesquisar produto" value={busca} onChange={(e) => setBusca(e.target.value)} />
-            <select aria-label="Filtrar por categoria" value={filtro} onChange={(e) => setFiltro(e.target.value)}><option value="">Todas as categorias</option>{cats.map((c) => <option key={c}>{c}</option>)}</select>
+            <SearchBar placeholder="Pesquisar produto" label="Pesquisar produto" value={busca} onChange={setBusca} />
+            <Selector aria-label="Filtrar por categoria" value={filtro} onChange={(e) => setFiltro(e.target.value)}><option value="">Todas as categorias</option>{cats.map((c) => <option key={c}>{c}</option>)}</Selector>
           </div>}
           {db.produtos.length > 0 && !visiveis.length && <p className="empty">Nenhum produto corresponde à pesquisa.</p>}
           <div className="ords">{visiveis.map((p) => (
-            <div className="card ord prod" key={p.id}>
+            <Card className="k-rowcard" key={p.id}>
               {p.foto ? <img className="thumb" src={fotoUrl(p.id, p.foto)} alt="" width="76" height="76" loading="lazy" /> : null}
               <div className="pi"><b>{p.nome}</b>{p.custom && <span className="badge"> Personalizável</span>}<br /><small>{p.cat}</small></div>
               <div className="rt">
-                <input key={`${p.id}-${p.preco}-${rev}`} type="number" min="0" step="5" defaultValue={p.preco} disabled={p.custom} aria-label={`Preço de ${p.nome}`} onBlur={(e) => Number(e.target.value) !== p.preco && acao({ kind: 'produto', id: p.id, preco: Number(e.target.value) })} />
-                <button className={`sw${p.ativo ? ' on' : ''}`} role="switch" aria-checked={p.ativo} aria-label={`${p.ativo ? 'Desativar' : 'Ativar'} ${p.nome}`} onClick={() => acao({ kind: 'produto', id: p.id, ativo: !p.ativo })} />
-                <button className="btn btn-g btn-sm" onClick={() => setForm(p)}>Editar</button>
-                <button className="btn btn-g btn-sm" aria-label={`Apagar ${p.nome}`} onClick={() => apagar(p)}>Apagar</button>
+                <Input className="k-inline" key={`${p.id}-${p.preco}-${rev}`} type="number" min="0" step="5" defaultValue={p.preco} disabled={p.custom} aria-label={`Preço de ${p.nome}`} onBlur={(e) => Number(e.target.value) !== p.preco && acao({ kind: 'produto', id: p.id, preco: Number(e.target.value) })} />
+                <Toggle checked={p.ativo} label={`${p.ativo ? 'Desativar' : 'Ativar'} ${p.nome}`} onChange={() => acao({ kind: 'produto', id: p.id, ativo: !p.ativo })} />
+                <Button variant="outline" size="sm"  onClick={() => setForm(p)}>Editar</Button>
+                <Button variant="outline" size="sm"  aria-label={`Apagar ${p.nome}`} onClick={() => apagar(p)}>Apagar</Button>
               </div>
-            </div>))}</div>
+            </Card>))}</div>
           {!db.produtos.length && <p className="empty">Ainda não tens produtos. Toca em «Novo produto».</p>}
-          <Modal aberto={!!form} onClose={() => setForm(null)} className="dlg dlg-l" label="Produto">
+          <Dialog aberto={!!form} onClose={() => setForm(null)} largo>
             {form && <ProdutoForm key={form.id || 'novo'} cats={cats} inicial={form.id ? form : null} maxIngs={db.plano.ingredientes} onFoto={load} onSave={guardar} onFim={() => { setForm(null); load(); }} onClose={() => setForm(null)} />}
-          </Modal>
+          </Dialog>
         </>}
 
         {tab === 'inicio' && <Inicio db={db} user={user} origin={origin} ir={ir} avisar={avisar} />}

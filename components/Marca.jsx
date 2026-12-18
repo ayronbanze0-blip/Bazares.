@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { api, apiUpload, msgErro, urlMarca } from '@/lib/api';
 import { prepararImagem } from '@/lib/imagem';
+import { Button, FileButton, Input } from './kit';
 
 const TEMAS = [['verde', 'Clássico DOI'], ['preto', 'Elegante Preto'], ['madeira', 'Aconchegante Madeira'], ['claro', 'Minimalista Claro'], ['vermelho', 'Vibrante Vermelho'], ['amarelo', 'Tropical Amarelo']];
 // tipo → [rótulo, lado máximo em px, tamanho máximo em kb]
@@ -55,18 +56,15 @@ export default function Marca({ avisar, onMudou, nome = '' }) {
     <div className="marca-ac">
       {Object.entries(IMAGENS).map(([t, [rot]]) => <div key={t}>
         <span>{t === 'logo' ? 'Logótipo' : 'Capa'}</span>
-        <label className="btn btn-g btn-sm" aria-busy={ocupado === t}>
-          {ocupado === t ? 'A enviar…' : marca[t] ? 'Trocar' : 'Escolher'}
-          <input type="file" accept="image/*" hidden disabled={!!ocupado} onChange={escolher(t)} />
-        </label>
-        {marca[t] && <button type="button" className="btn btn-g btn-sm" disabled={!!ocupado} onClick={() => tirar(t)} aria-label={`Remover ${rot}`}>Remover</button>}
+        <FileButton size="sm" busy={ocupado === t} disabled={!!ocupado} onChange={escolher(t)}>{ocupado === t ? 'A enviar…' : marca[t] ? 'Trocar' : 'Escolher'}</FileButton>
+        {marca[t] && <Button variant="outline" size="sm" type="button"  disabled={!!ocupado} onClick={() => tirar(t)} aria-label={`Remover ${rot}`}>Remover</Button>}
       </div>)}
     </div>
     <small>O logótipo aparece no topo do cardápio e a capa na página de entrada.</small>
     {!d.pode ? <p>Tema de cores e descrição curta estão disponíveis nos planos Pro e Anual.</p> : <>
       <div className="temas" role="group" aria-label="Tema do cardápio">{TEMAS.map(([t, n]) => <button type="button" key={t} aria-pressed={(marca.tema || 'verde') === t} onClick={() => definir('tema', { tema: t })}><i data-tema={t} />{n}</button>)}</div>
-      <label className="fld">Descrição curta<input maxLength={160} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ex.: Os melhores hambúrgueres do bairro" /></label>
-      <button type="button" className="btn btn-p" disabled={!!ocupado} onClick={() => definir('descricao', { descricao: texto })}>Guardar descrição</button>
+      <Input label="Descrição curta" maxLength={160} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ex.: Os melhores hambúrgueres do bairro" />
+      <Button type="button"  disabled={!!ocupado} onClick={() => definir('descricao', { descricao: texto })}>Guardar descrição</Button>
     </>}
   </>;
 }

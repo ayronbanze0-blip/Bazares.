@@ -5,6 +5,7 @@ import { api, apiUpload, fotoUrl, msgErro } from '@/lib/api';
 import { prepararImagem } from '@/lib/imagem';
 import { VISUAIS } from '@/lib/visual';
 import Preview from './preview/Preview';
+import { Button, Card, Checkbox, FileButton, InfoCard, Input, Selector } from './kit';
 
 const VAZIO = { nome: '', v: '', preco: 10, qty: 0, min: 0, max: 1 };
 const CAMPOS = [['preco', 'Preço (MT)'], ['qty', 'Já incluído'], ['min', 'Mínimo'], ['max', 'Máximo']];
@@ -61,29 +62,29 @@ export default function ProdutoForm({ cats, inicial, onSave, onFim, onClose, onF
       <div className="fotoed">
         {foto ? <img className="thumb" src={foto} alt="Foto do produto" width="76" height="76" /> : <span className="thumb vazio" aria-hidden="true"><Ico n="image" s={26} /></span>}
         <div className="row">
-          <label className="btn btn-g btn-sm" aria-busy={envio}>{envio ? 'A enviar…' : foto ? 'Trocar foto' : 'Adicionar foto'}<input type="file" accept="image/*" hidden disabled={envio} onChange={escolherFoto} /></label>
-          {foto && <button type="button" className="btn btn-g btn-sm" onClick={tirarFoto}>Remover</button>}
+          <FileButton size="sm" busy={envio} onChange={escolherFoto}>{envio ? 'A enviar…' : foto ? 'Trocar foto' : 'Adicionar foto'}</FileButton>
+          {foto && <Button variant="outline" size="sm" type="button"  onClick={tirarFoto}>Remover</Button>}
         </div>
       </div>
-      <label className="fld">Nome<input value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} required maxLength={60} /></label>
-      <label className="fld">Categoria<input list="cats" value={f.cat} onChange={(e) => setF({ ...f, cat: e.target.value })} required maxLength={40} /><datalist id="cats">{cats.map((c) => <option key={c} value={c} />)}</datalist></label>
-      <label className="fld">Descrição<input value={f.descr} onChange={(e) => setF({ ...f, descr: e.target.value })} maxLength={120} /></label>
-      {!edit && <label className="chk"><input type="checkbox" checked={f.custom} onChange={(e) => setF({ ...f, custom: e.target.checked })} />Personalizável (o cliente escolhe ingredientes)</label>}
-      {!f.custom && <label className="fld">Preço (MT)<input type="number" min="0" step="5" inputMode="numeric" value={f.preco} onChange={(e) => setF({ ...f, preco: e.target.value })} required /></label>}
+      <Input label="Nome" value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} required maxLength={60} />
+      <><Input label="Categoria" list="cats" value={f.cat} onChange={(e) => setF({ ...f, cat: e.target.value })} required maxLength={40} /><datalist id="cats">{cats.map((c) => <option key={c} value={c} />)}</datalist></>
+      <Input label="Descrição" value={f.descr} onChange={(e) => setF({ ...f, descr: e.target.value })} maxLength={120} />
+      {!edit && <Checkbox checked={f.custom} onChange={(e) => setF({ ...f, custom: e.target.checked })}>Personalizável (o cliente escolhe ingredientes)</Checkbox>}
+      {!f.custom && <Input label="Preço (MT)" type="number" min="0" step="5" inputMode="numeric" value={f.preco} onChange={(e) => setF({ ...f, preco: e.target.value })} required />}
       {f.custom && <>
         <p><small>Mínimo 1 torna o ingrediente obrigatório. «Já incluído» 0 torna-o um extra.</small></p>
         {ings.some((g) => g.nome.trim()) && <div className="mini" style={{ width: '100%', height: 190, borderRadius: 16 }} aria-label="Pré-visualização do prato"><Preview ings={ings.filter((g) => g.nome.trim()).map((g, k) => ({ ...g, id: g.id || 'n' + k, qty: Number(g.qty) || 0, max: Math.max(1, Number(g.max) || 1) }))} /></div>}
         {ings.map((g, k) => (
-          <div className="card pf" key={g.id || k}>
-            <div className="row"><input placeholder="Nome do ingrediente" value={g.nome} onChange={(e) => setI(k, 'nome', e.target.value)} aria-label="Nome do ingrediente" required />
-              <button type="button" className="btn btn-g btn-sm" aria-label="Remover ingrediente" disabled={ings.length < 2} onClick={() => setIngs(ings.filter((_, x) => x !== k))}><Ico n="minus" s={18} /></button></div>
-            <label className="fld">Desenho no prato<select value={g.v || ''} onChange={(e) => setI(k, 'v', e.target.value)}><option value="">Automático (pelo nome)</option>{VISUAIS.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</select></label>
-            <div className="g2">{CAMPOS.map(([c, t]) => <label className="fld" key={c}>{t}<input type="number" min="0" inputMode="numeric" value={g[c]} onChange={(e) => setI(k, c, e.target.value)} /></label>)}</div>
-          </div>))}
-        {ings.length < Math.min(20, maxIngs ?? 20) && <button type="button" className="btn btn-g btn-sm" onClick={() => setIngs([...ings, { ...VAZIO }])}><Ico n="plus" s={18} />Ingrediente</button>}
+          <Card  className="pf" key={g.id || k}>
+            <div className="row"><Input placeholder="Nome do ingrediente" value={g.nome} onChange={(e) => setI(k, 'nome', e.target.value)} aria-label="Nome do ingrediente" required />
+              <Button variant="outline" size="sm" type="button"  aria-label="Remover ingrediente" disabled={ings.length < 2} onClick={() => setIngs(ings.filter((_, x) => x !== k))}><Ico n="minus" s={18} /></Button></div>
+            <Selector label="Desenho no prato" value={g.v || ''} onChange={(e) => setI(k, 'v', e.target.value)}><option value="">Automático (pelo nome)</option>{VISUAIS.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</Selector>
+            <div className="g2">{CAMPOS.map(([c, t]) => <Input key={c} label={t} type="number" min="0" inputMode="numeric" value={g[c]} onChange={(e) => setI(k, c, e.target.value)} />)}</div>
+          </Card>))}
+        {ings.length < Math.min(20, maxIngs ?? 20) && <Button variant="outline" size="sm" type="button"  onClick={() => setIngs([...ings, { ...VAZIO }])}><Ico n="plus" s={18} />Ingrediente</Button>}
       </>}
-      {erro && <p className="msg" role="alert">{erro}</p>}
-      <div className="row"><button type="button" className="btn btn-g" style={{ flex: 1 }} onClick={onClose}>Cancelar</button><button className="btn btn-p" style={{ flex: 2 }} disabled={busy || envio}>{busy ? 'A guardar…' : 'Guardar produto'}</button></div>
+      {erro && <InfoCard tone="erro">{erro}</InfoCard>}
+      <div className="row"><Button variant="outline" type="button"  style={{ flex: 1 }} onClick={onClose}>Cancelar</Button><Button type="submit"  style={{ flex: 2 }} disabled={busy || envio}>{busy ? 'A guardar…' : 'Guardar produto'}</Button></div>
     </form>
   );
 }

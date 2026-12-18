@@ -1,14 +1,13 @@
 'use client';
-import { useRef } from 'react';
+import { useState } from 'react';
+import { Button, Dialog } from './kit';
 
 export default function LegalBtn() {
-  const d = useRef(null);
+  const [aberto, setAberto] = useState(false);
   return <>
-    <button onClick={() => d.current?.showModal()}>Termos e privacidade</button>
-    <dialog ref={d} className="dlg" onClick={(e) => e.target === d.current && d.current.close()}>
-      <h3>Termos e privacidade</h3>
-      <p style={{ marginTop: 8 }}>Os Termos de Utilização e a Política de Privacidade da doI serão publicados antes do lançamento.</p>
-      <button className="btn btn-p" style={{ marginTop: 18 }} onClick={() => d.current?.close()}>Entendido</button>
-    </dialog>
+    <button onClick={() => setAberto(true)}>Termos e privacidade</button>
+    <Dialog aberto={aberto} onClose={() => setAberto(false)} titulo="Termos e privacidade"
+      descricao="Os Termos de Utilização e a Política de Privacidade da doI serão publicados antes do lançamento."
+      footer={<Button onClick={() => setAberto(false)}>Entendido</Button>} />
   </>;
 }

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, apiBlob, msgErro } from '@/lib/api';
 import { fmt, diaCurto } from '@/lib/format';
+import { BentoGrid, Button, Card, InfoCard, MetricCard, Segmented } from './kit';
 
 // Gráfico de barras em HTML/CSS (nítido em qualquer ecrã): dados = [{ v, t }] (t = texto ao tocar/passar o rato).
 // Sem dados, mostra um estado vazio em vez de uma área em branco.
@@ -36,24 +37,24 @@ export default function Estatisticas({ plano, avisar }) {
     a.href = URL.createObjectURL(r.blob); a.download = `doi-vendas-${dias}-dias.csv`; a.click(); URL.revokeObjectURL(a.href);
   }
 
-  if (bloqueado) return <div className="card"><h3>Estatísticas</h3><p>O {plano.nome} não inclui estatísticas. Estão disponíveis nos planos pagos (Perfil › Plano › Mudar de plano).</p></div>;
+  if (bloqueado) return <Card ><h3>Estatísticas</h3><p>O {plano.nome} não inclui estatísticas. Estão disponíveis nos planos pagos (Perfil › Plano › Mudar de plano).</p></Card>;
   return <>
     <div className="ord"><h2>Estatísticas</h2>
-      <div className="seg" role="group" aria-label="Período">{opcoes.map((x) => <button key={x} className={x === dias ? 'on' : ''} aria-pressed={x === dias} onClick={() => setDias(x)}>{x} dias</button>)}</div></div>
-    {erro && <p className="msg" role="alert">{erro}</p>}
+      <Segmented label="Período" value={dias} onChange={setDias} items={opcoes.map((x) => ({ id: x, label: `${x} dias` }))} /></div>
+    {erro && <InfoCard tone="erro">{erro}</InfoCard>}
     {!d && !erro && <div className="sk-wrap"><i className="sk" style={{ height: 80 }} /><i className="sk" style={{ height: 140 }} /></div>}
     {d && <>
-      <div className="kpis three">{[['Pedidos', d.resumo.pedidos], ['Vendas', fmt(d.resumo.receita)], ['Ticket médio', fmt(d.resumo.ticketMedio)]].map(([k, v]) => <div className="kpi" key={k}><small>{k}</small><b>{v}</b></div>)}</div>
-      <div className="card"><h3>Vendas por dia (MT)</h3>
+      <BentoGrid className="k-bento--3">{[['Pedidos', d.resumo.pedidos, 'receipt'], ['Vendas', fmt(d.resumo.receita), 'chart'], ['Ticket médio', fmt(d.resumo.ticketMedio), 'trend']].map(([k, v, i]) => <MetricCard key={k} label={k} valor={v} icon={i} />)}</BentoGrid>
+      <Card ><h3>Vendas por dia (MT)</h3>
         <Barras titulo="Vendas por dia" vazio="Ainda sem vendas neste período." dados={d.porDia.map((x) => ({ v: x.receita, t: `${diaCurto(x.dia)}: ${fmt(x.receita)} · ${x.pedidos} pedidos` }))} />
-        <div className="gx"><small>{diaCurto(d.porDia[0].dia)}</small><small>{diaCurto(d.porDia[d.porDia.length - 1].dia)}</small></div></div>
+        <div className="gx"><small>{diaCurto(d.porDia[0].dia)}</small><small>{diaCurto(d.porDia[d.porDia.length - 1].dia)}</small></div></Card>
       {d.porHora ? <>
-        <div className="card"><h3>Horas de maior movimento</h3>
+        <Card ><h3>Horas de maior movimento</h3>
           <Barras titulo="Pedidos por hora" vazio="As horas de maior movimento aparecem com os primeiros pedidos." dados={d.porHora.map((x) => ({ v: x.pedidos, t: `${x.hora}h: ${x.pedidos} pedidos` }))} />
-          <div className="gx"><small>0h</small><small>6h</small><small>12h</small><small>18h</small><small>23h</small></div></div>
-        <div className="card"><h3>Mais vendidos</h3>{d.topProdutos.length ? <div className="top-l">{d.topProdutos.map((p) => <div className="ord" key={p.nome}><span>{p.nome}</span><span><b>{p.qty}×</b> <small>{fmt(p.receita)}</small></span></div>)}</div> : <p>Sem vendas neste período.</p>}</div>
+          <div className="gx"><small>0h</small><small>6h</small><small>12h</small><small>18h</small><small>23h</small></div></Card>
+        <Card ><h3>Mais vendidos</h3>{d.topProdutos.length ? <div className="top-l">{d.topProdutos.map((p) => <div className="ord" key={p.nome}><span>{p.nome}</span><span><b>{p.qty}×</b> <small>{fmt(p.receita)}</small></span></div>)}</div> : <p>Sem vendas neste período.</p>}</Card>
       </> : <p className="empty">Horas de maior movimento e produtos mais vendidos estão no plano Pro.</p>}
-      {plano.relatorios && <button className="btn btn-g btn-sm" onClick={exportar}>Exportar vendas (CSV)</button>}
+      {plano.relatorios && <Button variant="outline" size="sm"  onClick={exportar}>Exportar vendas (CSV)</Button>}
     </>}
   </>;
 }

@@ -1,6 +1,6 @@
-import { fmt } from '@/lib/format';
 import { hora, numPedido } from '@/lib/pedidos';
 import { PreviewViz } from './preview/Preview';
+import { OrderCard } from './kit';
 
 // Itens de um pedido (com personalizações e observações). Usado no painel e na cozinha.
 // Os itens personalizados mostram o que mudou face à receita e, com `desenho`, a ilustração do prato pedido.
@@ -20,9 +20,7 @@ export function Desenhos({ p, grande }) {
 
 export function Linha({ p, children }) {
   return (
-    <div className="card ord">
-      <div className="pedido"><Desenhos p={p} /><div><b>#{numPedido(p)} · Nº {p.mesa}</b> <small>{hora(p.createdAt)}</small><br /><Itens p={p} /></div></div>
-      <div className="rt"><b>{fmt(p.total)}</b>{children}</div>
-    </div>
+    <OrderCard numero={numPedido(p)} mesa={p.mesa} estado={p.estado} criadoEm={p.createdAt} hora={hora(p.createdAt)} total={p.total}
+      corpo={<div className="k-ord__c"><Desenhos p={p} /><div className="ki"><Itens p={p} /></div></div>} acoes={children} />
   );
 }

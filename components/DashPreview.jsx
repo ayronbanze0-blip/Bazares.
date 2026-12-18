@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { BentoGrid, MetricCard } from './kit';
 
 // Pré-visualização do painel (dados de demonstração). Os números sobem quando entra no ecrã.
 const VENDAS = [8, 14, 22, 35, 28, 20, 24, 38, 52, 41], HORAS = ['10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h'];
@@ -29,7 +30,7 @@ export default function DashPreview() {
   return (
     <div className="dash" ref={ref} aria-label="Pré-visualização do painel do restaurante">
       <div className="dh"><h3>Hoje · Burger Casa</h3><span className="badge">Dados de demonstração</span></div>
-      <div className="kpis">{KPIS.map(([k, v, u]) => <div className="kpi" key={k}><small>{k}</small><b><Conta fim={v} ativo={ativo} />{u}</b></div>)}</div>
+      <BentoGrid>{KPIS.map(([k, v, u], n) => <MetricCard key={k} label={k} tone={n === 1 ? 'dark' : 'default'} valor={<><Conta fim={v} ativo={ativo} />{u}</>} />)}</BentoGrid>
       <div className="dg">
         <div className="panel"><h3>Vendas por hora (ilustrativo)</h3>
           <svg className="chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Gráfico ilustrativo de vendas por hora">

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Ico from './Ico';
+import { Button } from './kit';
 
 const LINKS = [['#funcionalidades', 'Funcionalidades'], ['#como-funciona', 'Como funciona'], ['#restaurantes', 'Para restaurantes'], ['#demonstracao', 'Demonstração'], ['#precos', 'Preços']];
 
@@ -14,8 +15,8 @@ export default function NavMenu() {
     <button className="burger" aria-label={open ? 'Fechar menu' : 'Abrir menu'} aria-expanded={open} aria-controls="drawer" onClick={() => setOpen(!open)}><Ico n={open ? 'x' : 'menu'} s={24} /></button>
     <nav className={`drawer${open ? ' open' : ''}`} id="drawer" aria-label="Menu móvel" inert={!open}>
       {LINKS.map(([h, t]) => <a key={h} href={h} onClick={() => setOpen(false)}>{t}</a>)}
-      <Link className="btn btn-g" href="/login">Entrar</Link>
-      <Link className="btn btn-p" href="/registo">Começar gratuitamente</Link>
+      <Button variant="outline"  href="/login">Entrar</Button>
+      <Button  href="/registo">Começar gratuitamente</Button>
     </nav>
   </>;
 }

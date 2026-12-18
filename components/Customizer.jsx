@@ -2,6 +2,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import Ico from './Ico';
 import { MENUS, fmt } from '@/lib/demo';
+import { Button } from './kit';
 
 // Personalizador reutilizado na landing e no cardápio: o preço acompanha cada escolha.
 export default function Customizer({ produto, onAdd, onChange, label = 'Adicionar ao pedido' }) {
@@ -26,7 +27,7 @@ export default function Customizer({ produto, onAdd, onChange, label = 'Adiciona
         ))}
       </div>
       <div className="total"><small>Preço do prato</small><b>{fmt(total)}</b></div>
-      {onAdd && <button className="btn btn-p" onClick={() => onAdd({ produtoId: produto.id, nome: `${produto.nome} (personalizado)`, preco: total, qty: 1, ings: Object.fromEntries(ings.map((i) => [i.id, i.qty])) })}>{label}</button>}
+      {onAdd && <Button  onClick={() => onAdd({ produtoId: produto.id, nome: `${produto.nome} (personalizado)`, preco: total, qty: 1, ings: Object.fromEntries(ings.map((i) => [i.id, i.qty])) })}>{label}</Button>}
     </div>
   );
 }

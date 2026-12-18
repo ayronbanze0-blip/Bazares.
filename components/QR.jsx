@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import { Button } from './kit';
 
 export default function QR({ value, size = 168 }) {
   const [svg, setSvg] = useState('');
@@ -13,7 +14,7 @@ export default function QR({ value, size = 168 }) {
   return (
     <div className="qr">
       <div role="img" aria-label={`QR Code para ${value}`} dangerouslySetInnerHTML={{ __html: svg }} />
-      <button className="btn btn-g btn-sm noprint" onClick={baixar}>Descarregar SVG</button>
+      <Button variant="outline" size="sm" className="noprint"  onClick={baixar}>Descarregar SVG</Button>
     </div>
   );
 }
