@@ -39,7 +39,7 @@ export default function Painel({ user }) {
   if (!db) return <Carregando erro={erro} />;
 
   // Todas as ações passam por aqui: se o servidor recusar (limite do plano, estado inválido…), o dono vê o motivo.
-  const acao = async (body) => { const r = await patch(body); if (!r.ok) { avisar(msgErro(r)); setRev((x) => x + 1); } else avisar(body.kind === 'pedido' ? (body.estado === 'cancelado' ? 'Pedido cancelado.' : 'Pedido actualizado.') : body.kind === 'apagar' ? 'Produto apagado.' : 'Alterações guardadas.', true); return r; };
+  const acao = async (body) => { const r = await patch(body); if (!r.ok) { avisar(msgErro(r)); setRev((x) => x + 1); } else avisar(body.kind === 'pedido' ? (body.estado === 'cancelado' ? 'Pedido cancelado.' : 'Pedido atualizado.') : body.kind === 'apagar' ? 'Produto apagado.' : 'Alterações guardadas.', true); return r; };
   const cancelar = async (p) => { if (await pedir({ titulo: `Cancelar o pedido #${numPedido(p)}?`, texto: `Nº ${p.mesa} · o cliente é avisado e o pedido deixa de contar para o limite diário.`, ok: 'Cancelar pedido', nao: 'Manter', perigo: true })) acao({ kind: 'pedido', id: p.id, estado: 'cancelado' }); };
   const apagar = async (p) => { if (await pedir({ titulo: `Apagar ${p.nome}?`, texto: 'Esta ação não se pode desfazer. Para esconder temporariamente, desativa o produto.', ok: 'Apagar', perigo: true })) acao({ kind: 'apagar', id: p.id }); };
 

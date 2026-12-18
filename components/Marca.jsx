@@ -8,7 +8,7 @@ const TEMAS = [['verde', 'Clássico DOI'], ['preto', 'Elegante Preto'], ['madeir
 const IMAGENS = { logo: ['logótipo', 320, 120], capa: ['capa', 960, 250] };
 
 // Logótipo e capa estão em todos os planos. Tema e descrição só nos planos com `marca` (Pro e Anual).
-export default function Marca({ avisar, onMudou }) {
+export default function Marca({ avisar, onMudou, nome = '' }) {
   const [d, setD] = useState(null);
   const [texto, setTexto] = useState('');
   const [ocupado, setOcupado] = useState('');
@@ -20,7 +20,7 @@ export default function Marca({ avisar, onMudou }) {
     setOcupado(tipo);
     const r = await api(`/painel/marca/${tipo}`, { method: 'PUT', body });
     setOcupado('');
-    if (r.ok) guardou(r.data.marca, 'Cardápio actualizado.'); else avisar(msgErro(r));
+    if (r.ok) guardou(r.data.marca, 'Cardápio atualizado.'); else avisar(msgErro(r));
   }
   async function enviar(tipo, file) {
     const [nome, max, kb] = IMAGENS[tipo];
@@ -45,17 +45,21 @@ export default function Marca({ avisar, onMudou }) {
   const { marca } = d;
   return <>
     <h3>A cara do teu cardápio</h3>
-    <div className="marca-r">
-      {marca.capa ? <img className="capa" src={urlMarca(d.id, 'capa', marca.capa)} alt="Capa actual" /> : null}
-      {marca.logo ? <img className="logo-r" src={urlMarca(d.id, 'logo', marca.logo)} alt="Logótipo actual" /> : null}
+    <div className="marca-v">
+      {marca.capa ? <img className="capa" src={urlMarca(d.id, 'capa', marca.capa)} alt="Capa atual" /> : <div className="capa" />}
+      <div className="id">
+        {marca.logo ? <img className="logo-r" src={urlMarca(d.id, 'logo', marca.logo)} alt="Logótipo atual" /> : <span className="logo-r ini" aria-hidden="true">{(nome || '?').trim().charAt(0).toUpperCase()}</span>}
+        <b>{nome}</b>
+      </div>
     </div>
-    <div className="atalhos">
-      {Object.entries(IMAGENS).map(([t, [nome]]) => <div key={t} className="row" style={{ gap: 8 }}>
-        <label className="btn btn-g btn-sm" style={{ flex: 1 }} aria-busy={ocupado === t}>
-          {ocupado === t ? 'A enviar…' : marca[t] ? `Trocar ${nome}` : `Escolher ${nome}`}
+    <div className="marca-ac">
+      {Object.entries(IMAGENS).map(([t, [rot]]) => <div key={t}>
+        <span>{t === 'logo' ? 'Logótipo' : 'Capa'}</span>
+        <label className="btn btn-g btn-sm" aria-busy={ocupado === t}>
+          {ocupado === t ? 'A enviar…' : marca[t] ? 'Trocar' : 'Escolher'}
           <input type="file" accept="image/*" hidden disabled={!!ocupado} onChange={escolher(t)} />
         </label>
-        {marca[t] && <button type="button" className="btn btn-g btn-sm" disabled={!!ocupado} onClick={() => tirar(t)} aria-label={`Remover ${nome}`}>Remover</button>}
+        {marca[t] && <button type="button" className="btn btn-g btn-sm" disabled={!!ocupado} onClick={() => tirar(t)} aria-label={`Remover ${rot}`}>Remover</button>}
       </div>)}
     </div>
     <small>O logótipo aparece no topo do cardápio e a capa na página de entrada.</small>

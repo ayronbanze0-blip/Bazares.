@@ -17,9 +17,9 @@ function Uso({ nome, u }) {
 
 const LINHAS = [['Pedidos por dia', 'pedidosDia'], ['Produtos', 'produtos'], ['Categorias', 'categorias'], ['Histórico (dias)', 'historicoDias'], ['Horas por dia', 'horasMax'], ['Ecrã da cozinha', 'cozinha'], ['Estatísticas', 'estatisticas'], ['Exportar vendas', 'exportar'], ['Pausar pedidos', 'pausa'], ['Tema e descrição do cardápio', 'marca']];
 const valor = (v) => (v === null ? 'Ilimitado' : v === true ? 'Sim' : v === false || v === 'nao' || v === undefined ? '—' : v === 'basicas' ? 'Básicas' : v === 'completas' ? 'Completas' : v);
-function Comparar({ planos, actual }) {
-  return <div className="cmp">{planos.map((p) => <details key={p.id} open={p.id === actual || p.id === 'anual'} className={p.id === 'anual' ? 'top-p' : ''}>
-    <summary><b>{p.nome}{p.id === actual && <span className="badge">Actual</span>}</b><span>{p.preco ? `${fmt(p.preco)}/${p.periodo > 1 ? 'ano' : 'mês'}` : 'Grátis'}</span></summary>
+function Comparar({ planos, atual }) {
+  return <div className="cmp">{planos.map((p) => <details key={p.id} open={p.id === atual || p.id === 'anual'} className={p.id === 'anual' ? 'top-p' : ''}>
+    <summary><b>{p.nome}{p.id === atual && <span className="badge">Atual</span>}</b><span>{p.preco ? `${fmt(p.preco)}/${p.periodo > 1 ? 'ano' : 'mês'}` : 'Grátis'}</span></summary>
     {LINHAS.map(([n, k]) => <div className="ord" key={k}><span>{n}</span><b>{valor(p[k])}</b></div>)}</details>)}</div>;
 }
 
@@ -92,13 +92,13 @@ export default function Restaurante({ db, user, origin, acao, avisar, load, sec0
       <label className="fld">O teu nome<input required minLength={2} maxLength={60} value={pf.nome} onChange={(e) => setPf({ ...pf, nome: e.target.value })} /></label>
       <label className="fld">Nome do restaurante<input required minLength={2} maxLength={60} value={pf.restaurante} onChange={(e) => setPf({ ...pf, restaurante: e.target.value })} /></label>
       <button className="btn btn-p">Guardar perfil</button></form>
-    <div className="card noprint" data-s="perfil"><Marca avisar={avisar} onMudou={load} /></div>
+    <div className="card noprint" data-s="perfil"><Marca avisar={avisar} onMudou={load} nome={user.restaurante} /></div>
     {falhou && <div className="card noprint" data-s="plano" role="alert"><h3>Mudar de plano</h3>
       <p>Não foi possível carregar os pacotes. Verifica a internet e tenta de novo.</p>
       <button className="btn btn-p" onClick={() => carregarPlanos(escolhido)}>Tentar de novo</button>
       {wa('Olá! Quero mudar de plano no doI.') && <a className="btn btn-g" href={wa('Olá! Quero mudar de plano no doI.')} target="_blank" rel="noopener noreferrer">Pedir a mudança por WhatsApp</a>}</div>}
     {!info && !falhou && <div className="card noprint" data-s="plano"><h3>Mudar de plano</h3><p>A carregar os pacotes…</p></div>}
-    {info && <div className="card noprint" data-s="plano"><h3>Compara os pacotes</h3><Comparar planos={info.planos} actual={plano.id} /></div>}
+    {info && <div className="card noprint" data-s="plano"><h3>Compara os pacotes</h3><Comparar planos={info.planos} atual={plano.id} /></div>}
 
     <div data-s="plano" className="card noprint"><h3>{plano.nome}{plano.expira && <small> · {plano.expirado ? 'expirou' : 'válido até'} {new Date(plano.expira).toLocaleDateString('pt-PT')}</small>}</h3>
       <p>Utilização do plano</p>
@@ -111,7 +111,7 @@ export default function Restaurante({ db, user, origin, acao, avisar, load, sec0
         <button className="lnk" onClick={() => navigator.clipboard?.writeText(sol.referencia).then(() => avisar('Código copiado.', true))}>Copiar código</button>
         <span className="badge">Pago, à espera da confirmação</span>
         <a className="btn btn-p" href={zap} target="_blank" rel="noopener noreferrer">Enviar código no WhatsApp</a>
-        <small>Anexa o comprovativo na mesma conversa. O plano {sol.plano} é activado depois da confirmação.</small>
+        <small>Anexa o comprovativo na mesma conversa. O plano {sol.plano} é ativado depois da confirmação.</small>
       </div> : <>
         <ol className="passos">
           <li>Escolhe o pacote.</li>
@@ -131,8 +131,12 @@ export default function Restaurante({ db, user, origin, acao, avisar, load, sec0
     <div data-s="rest" className="card noprint"><h3>Horário de pedidos</h3>
       {config.horarioFixo ? <p>Das {config.horario[0]}h às {config.horario[1]}h (fixo neste plano). Fora deste horário o menu fica visível, mas não aceita pedidos.</p> : <>
         <p>Máximo de {config.horasMax} horas por dia, no fuso do restaurante.</p>
-        <div className="g2"><label className="fld">Abre (h)<input type="number" min="0" max="23" value={hr.a} onChange={(e) => setHr({ ...hr, a: e.target.value })} /></label><label className="fld">Fecha (h)<input type="number" min="1" max="24" value={hr.f} onChange={(e) => setHr({ ...hr, f: e.target.value })} /></label></div>
-        <button className="btn btn-g btn-sm" style={{ marginTop: 10 }} onClick={() => guardar({ kind: 'loja', horaAbre: Number(hr.a), horaFecha: Number(hr.f) }, 'Horário guardado.')}>Guardar horário</button></>}
+        <div className="hrs-sel">
+          <label className="fld">Abre às<select value={hr.a} onChange={(e) => setHr({ ...hr, a: e.target.value })}>{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}</select></label>
+          <label className="fld">Fecha às<select value={hr.f} onChange={(e) => setHr({ ...hr, f: e.target.value })}>{Array.from({ length: 24 }, (_, h) => <option key={h + 1} value={h + 1}>{String(h + 1).padStart(2, '0')}:00</option>)}</select></label>
+        </div>
+        <small>{Number(hr.a) === 0 && Number(hr.f) === 24 ? 'Aberto 24 horas por dia.' : `Aberto ${((Number(hr.f) - Number(hr.a)) + 24) % 24 || 24} horas por dia.`}</small>
+        <button className="btn btn-g btn-sm" onClick={() => guardar({ kind: 'loja', horaAbre: Number(hr.a), horaFecha: Number(hr.f) }, 'Horário guardado.')}>Guardar horário</button></>}
       {plano.pausa && <div className="ord" style={{ marginTop: 12 }}><span>Pausar pedidos</span><button className={`sw${config.pausado ? ' on' : ''}`} role="switch" aria-checked={config.pausado} aria-label="Pausar pedidos" onClick={() => acao({ kind: 'loja', pausado: !config.pausado })} /></div>}</div>
 
     <div data-s="rest" className="card noprint"><h3>Dados do restaurante</h3>

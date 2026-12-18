@@ -17,7 +17,7 @@ export default function Cozinha({ user }) {
   if (!db) return <Carregando erro={erro} />;
 
   const feitos = db.pedidos.filter((p) => p.estado === 'entregue').slice(-15).reverse();
-  const acao = async (b) => { const r = await patch(b); if (!r.ok) avisar(msgErro(r)); else avisar(b.estado === 'cancelado' ? 'Pedido cancelado.' : 'Pedido actualizado.', true); };
+  const acao = async (b) => { const r = await patch(b); if (!r.ok) avisar(msgErro(r)); else avisar(b.estado === 'cancelado' ? 'Pedido cancelado.' : 'Pedido atualizado.', true); };
   const cancelar = async (p) => { if (await pedir({ titulo: `Cancelar o pedido #${numPedido(p)}?`, texto: `Nº ${p.mesa} · o cliente é avisado.`, ok: 'Cancelar pedido', nao: 'Manter', perigo: true })) acao({ kind: 'pedido', id: p.id, estado: 'cancelado' }); };
 
   return (

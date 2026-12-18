@@ -10,7 +10,7 @@ const P = {
   note: 'M9 18V6l10-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0zM19 16a3 3 0 11-6 0 3 3 0 016 0z', volume: 'M4 9v6h4l5 4V5L8 9H4zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11', mute: 'M4 9v6h4l5 4V5L8 9H4zM17 9.5l4.5 5M21.5 9.5l-4.5 5',
   store: 'M4 10v10h16V10M3 10l2-6h14l2 6M3 10h18M9 20v-6h6v6', sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
   out: 'M10 4H5v16h5M16 8l4 4-4 4M20 12H9', chef: 'M7 14a4 4 0 01-1-7.7A5 5 0 0116 5a4 4 0 011.5 7.8V19H7v-5zM7 16h10',
-  link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1', bag: 'M5 8h14l-1 12H6L5 8zM9 8a3 3 0 016 0', clock: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z', search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',
+  link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1', bag: 'M5 8h14l-1 12H6L5 8zM9 8a3 3 0 016 0', clock: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z', search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4', chevron: 'M9 6l6 6-6 6', back: 'M15 6l-6 6 6 6',
 };
 export default function Ico({ n, s = 22 }) {
   return <svg className="ico" width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d={P[n]} /></svg>;

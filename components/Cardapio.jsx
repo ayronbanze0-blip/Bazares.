@@ -96,7 +96,7 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
           {r.marca?.logo ? <img className="selo" src={urlMarca(r.id, 'logo', r.marca.logo)} alt="" /> : <span className="selo">{r.restaurante.trim().charAt(0).toUpperCase()}</span>}
           <h1>{r.restaurante}</h1>
           {r.marca?.descricao && <p>{r.marca.descricao}</p>}
-          <p className="estado"><Ico n="clock" s={18} />{loja?.fechada ? 'Fechado para pedidos' : 'Aberto para pedidos'}</p>
+          <p className={`estado${loja?.fechada ? ' off' : ''}`}><Ico n="clock" s={16} />{loja?.fechada ? 'Fechado para pedidos' : 'Aberto para pedidos'}</p>
           <button className="btn btn-p" onClick={() => setEntrou(true)}>Entrar no Cardápio →</button>
           <img className="por" src={r.marca?.tema === 'preto' ? '/doi-logo-branco.svg' : '/doi-logo.svg'} alt="Feito com DOI" />
         </section>}
@@ -107,8 +107,8 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
         {entrou && <><input type="search" placeholder="Pesquisar no cardápio" aria-label="Pesquisar no cardápio" value={busca} onChange={(e) => setBusca(e.target.value)} />
         {!visiveis.length && <p className="empty">Não encontrámos “{busca}”.</p>}
         {!cat && !busca.trim() && cats.length > 1 ? <div className="catlist">{cats.map((c) => { const f = produtos.find((p) => p.cat === c && p.foto); const l = produtos.filter((p) => p.cat === c); return <button key={c} onClick={() => setCat(c)}>
-          {f ? <img src={fotoUrl(f.id, f.foto)} alt="" loading="lazy" /> : <span>{c.charAt(0)}</span>}<div><b>{c}</b><small>{l.slice(0, 3).map((p) => p.nome).join(', ')}{l.length > 3 ? '…' : ''}</small><em>desde {fmt(Math.min(...(l.some((p) => p.ativo !== false) ? l.filter((p) => p.ativo !== false) : l).map((p) => p.preco)))}</em></div><i aria-hidden="true">›</i></button>; })}</div>
-        : cats.filter((c) => busca.trim() || !cat || c === cat).map((c) => visiveis.some((p) => p.cat === c) && <section key={c} className="cat">{cat === c && !busca.trim() ? (() => { const f = produtos.find((p) => p.cat === c && p.foto); return <div className="cat-hero" style={f ? { backgroundImage: `linear-gradient(rgba(0,0,0,.55), transparent 60%), url(${fotoUrl(f.id, f.foto)})` } : undefined}><button onClick={() => setCat('')} aria-label="Voltar ao menu">‹</button><h2>{c}</h2></div>; })() : <h3>{c}</h3>}
+          {f ? <img src={fotoUrl(f.id, f.foto)} alt="" loading="lazy" /> : <span className="ph"><Ico n="book" s={28} /></span>}<div><b>{c}</b><small>{l.slice(0, 3).map((p) => p.nome).join(', ')}{l.length > 3 ? '…' : ''}</small><em>desde {fmt(Math.min(...(l.some((p) => p.ativo !== false) ? l.filter((p) => p.ativo !== false) : l).map((p) => p.preco)))}</em></div><span className="go-w"><Ico n="chevron" s={20} /></span></button>; })}</div>
+        : cats.filter((c) => busca.trim() || !cat || c === cat).map((c) => visiveis.some((p) => p.cat === c) && <section key={c} className="cat">{cat === c && !busca.trim() ? (() => { const f = produtos.find((p) => p.cat === c && p.foto); return <div className="cat-hero" style={f ? { backgroundImage: `linear-gradient(rgba(0,0,0,.55), transparent 60%), url(${fotoUrl(f.id, f.foto)})` } : undefined}><button onClick={() => setCat('')} aria-label="Voltar ao menu"><Ico n="back" s={20} /></button><h2>{c}</h2></div>; })() : <h3>{c}</h3>}
           {visiveis.filter((p) => p.cat === c).map((p) => (
             <div className={`card ord prod${p.foto ? ' comfoto' : ''}${p.ativo === false ? ' esgotado' : ''}`} key={p.id}>
               {p.foto ? <img className="thumb" src={fotoUrl(p.id, p.foto)} alt="" width="640" height="400" loading="lazy" decoding="async" />
@@ -116,7 +116,7 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
               <div className="pi"><b>{p.nome}</b>{p.custom && <span className="tag-c"><Ico n="sparkle" s={12} />Monta</span>}<br /><small>{p.desc}</small></div>
               <div className="rt"><b>{fmt(p.preco)}</b>
                 {p.ativo === false ? <span className="badge">Indisponível</span> : p.custom ? <button className="btn btn-p btn-sm" onClick={() => setCz(p)} aria-label={`Montar ${p.nome}`}>Montar</button>
-                  : <button className="btn btn-g btn-sm" onClick={() => add({ produtoId: p.id, nome: p.nome, preco: p.preco, qty: 1 })} aria-label={`Adicionar ${p.nome}`}>+</button>}</div>
+                  : <button className="btn btn-g btn-sm" onClick={() => add({ produtoId: p.id, nome: p.nome, preco: p.preco, qty: 1 })} aria-label={`Adicionar ${p.nome}`}><Ico n="plus" s={18} /></button>}</div>
             </div>))}</section>)}</>}
       </main>
 

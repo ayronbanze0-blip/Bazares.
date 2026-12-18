@@ -52,7 +52,7 @@ export default function Acompanhar({ pedidos, setPedidos }) {
           <b>Pedido #{numPedido(p)} · Nº {p.mesa}</b>
           <ol className="steps">{PASSOS.map(([k, n], x) => <li key={k} className={x < i ? 'ok' : x === i ? 'on' : ''}>{n}</li>)}</ol>
           <small>{p.estado === 'entregue' ? 'Pedido entregue. Bom apetite!' : p.estado === 'pronto' ? 'O teu pedido está pronto! Já vamos levá-lo ao teu número.' : p.estado === 'preparacao' ? 'A cozinha está a preparar o teu pedido.' : 'Recebemos o teu pedido.'}</small>
-          {p.at && <small>Actualizado às {new Date(p.at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</small>}
+          {p.at && <small>Atualizado às {new Date(p.at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</small>}
           {p.estado === 'entregue' && <div className="row"><button className="btn btn-g btn-sm" onClick={() => setPedidos((c) => c.filter((x) => x.chave !== p.chave))}>Fechar</button></div>}
           {['recebido', 'novo'].includes(p.estado) && <div className="row"><button className="btn btn-g btn-sm" onClick={() => cancelar(p)}>Cancelar pedido</button></div>}
         </div>
