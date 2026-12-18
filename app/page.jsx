@@ -91,7 +91,7 @@ export default function Home() {
 
         <section id="precos"><div className="wrap">
           <h2>Planos que crescem contigo.</h2>
-          <p className="lead">Começa grátis. Para um plano pago, pagas para o número {PAGAMENTO}, geras o teu código no painel e envia-lo com o comprovativo por WhatsApp.</p>
+          <p className="lead">Começa grátis. Para um plano pago, pagas para o número {PAGAMENTO}, geras o teu código no painel e envia-o com o comprovativo por WhatsApp.</p>
           <div className="plans">{PLANOS.map(([n, p, d, l, hot]) => (
             <div className={`pl${hot ? ' hot' : ''}`} key={n}>
               {hot && <span className="rb">Mais escolhido</span>}
@@ -105,7 +105,7 @@ export default function Home() {
           {[['O cliente precisa de instalar uma app?', 'Não. Lê o QR Code e o cardápio abre no browser do telemóvel.'],
             ['O cliente precisa de criar conta?', 'Não. Só o dono do restaurante cria conta.'],
             ['Preciso de um QR Code por mesa?', 'Não. Há um só QR Code por restaurante; o cliente escolhe o seu número ao pedir.'],
-            ['Como pago um plano?', 'Escolhes o pacote no painel, pagas, geras o teu código e envia-lo por WhatsApp com o comprovativo. O plano é activado depois da confirmação.'],
+            ['Como pago um plano?', 'Escolhes o pacote no painel, pagas, geras o teu código e envia-o por WhatsApp com o comprovativo. O plano é ativado depois da confirmação.'],
             ['O que se pode fazer no plano Free?', 'Serve para testar: até 5 pedidos por dia e 5 produtos.'],
             ['E se o plano expirar?', 'A loja deixa de aceitar pedidos até renovares. Os teus dados continuam guardados.']].map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </div></section>
