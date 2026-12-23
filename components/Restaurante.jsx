@@ -6,7 +6,7 @@ import Marca from './Marca';
 import { api, msgErro } from '@/lib/api';
 import { PAGAMENTO, wa } from '@/lib/config';
 import { fmt } from '@/lib/format';
-import { Button, Card, Input, Segmented, Selector, Toggle } from './kit';
+import { Button, Card, Input, Selector, Toggle } from './kit';
 
 // Indicador de utilização: aviso discreto aos 80 %, limite aos 100 %.
 function Uso({ nome, u }) {
@@ -27,6 +27,7 @@ function Comparar({ planos, atual }) {
     {LINHAS.map(([n, k]) => <div className="ord" key={k}><span>{n}</span><b>{valor(p[k])}</b></div>)}</details>)}</div>;
 }
 
+const SECCOES = [['perfil', 'user', 'Perfil e aparência', 'Nome, logótipo e capa'], ['rest', 'store', 'Restaurante', 'Horário, QR Code e mesas'], ['plano', 'box', 'Plano', ''], ['seg', 'sliders', 'Segurança', 'Cozinha e palavra-passe']];
 const FUSOS = [['Africa/Maputo', 'Moçambique (Maputo)'], ['Africa/Johannesburg', 'África do Sul'], ['Africa/Luanda', 'Angola'], ['Europe/Lisbon', 'Portugal'], ['UTC', 'UTC']];
 
 export default function Restaurante({ db, user, origin, acao, avisar, load, sec0 = '' }) {
@@ -35,7 +36,7 @@ export default function Restaurante({ db, user, origin, acao, avisar, load, sec0
   const [nome, setNome] = useState(user.restaurante);
   const [tz, setTz] = useState(config.tz);
   const [pin, setPin] = useState('');
-  const [sec, setSec] = useState(['perfil', 'rest', 'plano', 'seg'].includes(sec0) ? sec0 : 'perfil');
+  const [sec, setSec] = useState(['perfil', 'rest', 'plano', 'seg'].includes(sec0) ? sec0 : '');
   const [pf, setPf] = useState({ nome: user.nome || '', restaurante: user.restaurante });
   const [sn, setSn] = useState({ atual: '', nova: '' });
   const [planos, setPlanos] = useState([]);
@@ -89,14 +90,18 @@ export default function Restaurante({ db, user, origin, acao, avisar, load, sec0
   const fusos = FUSOS.some(([v]) => v === config.tz) ? FUSOS : [[config.tz, config.tz], ...FUSOS];
 
   return <div className="rest" data-v={sec}>
-    <h2 className="noprint">Definições</h2>
-    <Segmented className="noprint" label="Secções" value={sec} onChange={setSec} items={[{ id: 'perfil', label: 'Perfil' }, { id: 'rest', label: 'Restaurante' }, { id: 'plano', label: 'Plano' }, { id: 'seg', label: 'Segurança' }]} />
+    {!sec ? <>
+      <h2>Definições</h2>
+      <p className="def-sub">{user.restaurante} · {user.email}</p>
+      <nav className="def-lista" aria-label="Secções">{SECCOES.map(([id, i, n, d]) => <button type="button" key={id} onClick={() => { setSec(id); window.scrollTo(0, 0); }}>
+        <span><Ico n={i} s={20} /></span><div><b>{n}</b><small>{id === 'plano' ? `Plano atual: ${plano.nome}` : d}</small></div><Ico n="chevron" s={18} /></button>)}</nav>
+    </> : <header className="def-topo noprint"><button type="button" onClick={() => setSec('')} aria-label="Voltar às definições"><Ico n="back" s={20} /></button><h2>{SECCOES.find((x) => x[0] === sec)[2]}</h2></header>}
     <form className="k-card k-card--default k-card--p-md noprint" data-s="perfil" onSubmit={perfil}><Cab i="user" t="O teu perfil" d="Nome e conta de acesso" />
       <small>{user.email}</small>
       <Input label="O teu nome" required minLength={2} maxLength={60} value={pf.nome} onChange={(e) => setPf({ ...pf, nome: e.target.value })} />
       <Input label="Nome do restaurante" required minLength={2} maxLength={60} value={pf.restaurante} onChange={(e) => setPf({ ...pf, restaurante: e.target.value })} />
       <Button type="submit" >Guardar perfil</Button></form>
-    <Card  className="noprint" data-s="perfil"><Marca avisar={avisar} onMudou={load} nome={user.restaurante} /></Card>
+    <Card  className="noprint" data-s="perfil"><Cab i="image" t="Aparência do cardápio" d="Logótipo, capa e cores" /><Marca avisar={avisar} onMudou={load} nome={user.restaurante} /></Card>
     {falhou && <Card  className="noprint" data-s="plano" role="alert"><h3>Mudar de plano</h3>
       <p>Não foi possível carregar os pacotes. Verifica a internet e tenta de novo.</p>
       <Button  onClick={() => carregarPlanos(escolhido)}>Tentar de novo</Button>

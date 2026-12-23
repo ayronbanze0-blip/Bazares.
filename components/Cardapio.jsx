@@ -8,7 +8,7 @@ import Acompanhar from './Acompanhar';
 import { Modal } from './ui';
 import { fmt } from '@/lib/format';
 import { api, fotoUrl, msgErro, urlMarca } from '@/lib/api';
-import { BottomSheet, Button, InfoCard, ProductCard, SearchBar, Stepper, Textarea } from './kit';
+import { BottomSheet, Button, InfoCard, ProductCard, Stepper, Textarea } from './kit';
 
 // Estado guardado no telemóvel por restaurante: número escolhido, carrinho e chave anti-duplicado.
 const ls = {
@@ -31,6 +31,7 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
   const [busca, setBusca] = useState('');
   const [entrou, setEntrou] = useState(false);
   const [cat, setCat] = useState('');
+  const [procurar, setProcurar] = useState(false);
   const [aba, setAba] = useState('menu'); // 'menu' | 'pedidos'
   const [enviado, setEnviado] = useState(null);
   const pronto = useRef(false);
@@ -90,7 +91,11 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
       <header className="top">{r.marca?.logo ? <img className="marca" src={urlMarca(r.id, 'logo', r.marca.logo)} alt="" style={{ objectFit: 'cover' }} /> : <span className="marca" aria-hidden="true">{r.restaurante.trim().charAt(0).toUpperCase()}</span>}
         <div className="sp"><b>{r.restaurante}</b>{demo && <small>Demonstração</small>}</div>
         {num ? <button className="num-chip" onClick={() => setView('num')} aria-label={`Número ${num}, mudar`}>Nº {num} · mudar</button> : <button className="num-chip" onClick={() => setView('num')}>Escolher número</button>}</header>
-      {aba === 'menu' && entrou && cats.length > 1 && <nav className="chips" aria-label="Categorias">{['', ...cats].map((c) => <button key={c} className={c === cat ? 'on' : ''} aria-pressed={c === cat} onClick={() => { setCat(c); setBusca(''); window.scrollTo(0, 0); }}>{c || 'Todos'}</button>)}</nav>}
+      {aba === 'menu' && entrou && <nav className="chips" aria-label="Categorias">{procurar ? <>
+        <input className="chips-q" type="search" autoFocus value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Pesquisar no cardápio" aria-label="Pesquisar no cardápio" />
+        <button type="button" className="chips-lupa" onClick={() => { setProcurar(false); setBusca(''); }} aria-label="Fechar pesquisa"><Ico n="x" s={20} /></button></> : <>
+        {cats.length > 1 && ['', ...cats].map((c) => <button key={c} className={c === cat ? 'on' : ''} aria-pressed={c === cat} onClick={() => { setCat(c); window.scrollTo(0, 0); }}>{c || 'Todos'}</button>)}
+        <button type="button" className="chips-lupa" onClick={() => setProcurar(true)} aria-label="Pesquisar"><Ico n="search" s={20} /></button></>}</nav>}
       <main className="wrap pv" id="conteudo" style={{ paddingBottom: 90 }}>
         {aba === 'menu' && !entrou && <section className="entrada">
           <button className="partilhar" aria-label="Partilhar" onClick={() => (navigator.share ? navigator.share({ title: r.restaurante, url: location.href }) : navigator.clipboard?.writeText(location.href))?.catch(() => {})}><Ico n="out" s={18} /></button>
@@ -107,8 +112,7 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
         {st?.erro && !view && <InfoCard tone="erro">{st.erro}</InfoCard>}
         {!demo && <div hidden={aba !== 'pedidos'}><h2 className="aba-t">Os teus pedidos</h2>
           {ped.length > 0 ? <Acompanhar pedidos={ped} setPedidos={setPed} /> : <p className="empty">Ainda não fizeste pedidos.</p>}</div>}
-        {aba === 'menu' && entrou && <><SearchBar placeholder="Pesquisar no cardápio" label="Pesquisar no cardápio" value={busca} onChange={setBusca} />
-        {!visiveis.length && <p className="empty">Não encontrámos “{busca}”.</p>}
+        {aba === 'menu' && entrou && <>{!visiveis.length && <p className="empty">Não encontrámos “{busca}”.</p>}
         {cats.filter((c) => busca.trim() || !cat || c === cat).map((c) => visiveis.some((p) => p.cat === c) && <section key={c} className="cat">{cat === c && !busca.trim() ? (() => { const f = produtos.find((p) => p.cat === c && p.foto); return <div className="cat-hero" style={f ? { backgroundImage: `linear-gradient(rgba(0,0,0,.55), transparent 60%), url(${fotoUrl(f.id, f.foto)})` } : undefined}><button onClick={() => setCat('')} aria-label="Voltar ao menu"><Ico n="back" s={20} /></button><h2>{c}</h2></div>; })() : <h3>{c}</h3>}
           <div className="k-prod-grid">{visiveis.filter((p) => p.cat === c).map((p) => { const li = !p.custom && cart.find((x) => x.produtoId === p.id && !x.ings);
             return <ProductCard key={p.id} nome={p.nome} descricao={p.desc} preco={p.preco} img={p.foto ? fotoUrl(p.id, p.foto) : undefined}

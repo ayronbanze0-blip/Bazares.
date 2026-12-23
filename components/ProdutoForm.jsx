@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Ico from './Ico';
 import { api, apiUpload, fotoUrl, msgErro } from '@/lib/api';
 import { prepararImagem } from '@/lib/imagem';
@@ -12,10 +12,14 @@ const CAMPOS = [['preco', 'Preço (MT)'], ['qty', 'Já incluído'], ['min', 'Mí
 
 // Cria ou edita um produto. «Personalizável» deixa o cliente escolher ingredientes; o preço base é a soma do que vem incluído.
 // onSave(corpo, id|null) devolve { id } ou { erro }; onFim() fecha e recarrega.
+const CATEGORIAS = ['Hambúrgueres', 'Pizzas', 'Frango', 'Grelhados', 'Peixe e mariscos', 'Pratos do dia', 'Refeições', 'Combos', 'Sandes e pregos', 'Shawarma', 'Massas', 'Saladas', 'Sopas', 'Entradas', 'Petiscos', 'Acompanhamentos', 'Sobremesas', 'Gelados', 'Pastelaria', 'Pequeno-almoço', 'Bebidas', 'Sumos naturais', 'Café e chá', 'Cervejas', 'Vinhos', 'Cocktails', 'Menu infantil'];
+
 export default function ProdutoForm({ cats, inicial, onSave, onFim, onClose, onFoto, maxIngs }) {
   const [id, setId] = useState(inicial?.id || null); // passa a ter valor assim que o produto é criado (permite repetir só a foto)
   const edit = !!id;
   const [f, setF] = useState({ nome: inicial?.nome || '', cat: inicial?.cat ?? cats[0] ?? '', preco: inicial?.preco ?? '', descr: inicial?.descr || '', custom: !!inicial?.custom });
+  const [outra, setOutra] = useState(false);
+  useEffect(() => { if (!f.cat && !outra) setF((x) => ({ ...x, cat: CATEGORIAS[0] })); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [ings, setIngs] = useState(inicial?.custom && inicial.ings ? inicial.ings.map(({ id, nome, v, preco, qty, min, max }) => ({ id, nome, v, preco, qty, min, max })) : [{ ...VAZIO, qty: 1 }]);
   const [foto, setFoto] = useState(inicial?.foto ? fotoUrl(inicial.id, inicial.foto) : null);
   const [blob, setBlob] = useState(null); // foto à espera de ser enviada (produto ainda por criar, ou envio que falhou)
@@ -67,7 +71,9 @@ export default function ProdutoForm({ cats, inicial, onSave, onFim, onClose, onF
         </div>
       </div>
       <Input label="Nome" value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} required maxLength={60} />
-      <><Input label="Categoria" list="cats" value={f.cat} onChange={(e) => setF({ ...f, cat: e.target.value })} required maxLength={40} /><datalist id="cats">{cats.map((c) => <option key={c} value={c} />)}</datalist></>
+      <><Selector label="Categoria" value={outra ? '+' : f.cat} onChange={(e) => { const v = e.target.value; setOutra(v === '+'); setF({ ...f, cat: v === '+' ? '' : v }); }}>
+        {[...new Set([...cats, f.cat, ...CATEGORIAS].filter((c) => c && !(outra && c === f.cat)))].map((c) => <option key={c} value={c}>{c}</option>)}<option value="+">Outra (escrever o nome)</option></Selector>
+      {outra && <Input label="Nome da categoria" value={f.cat} onChange={(e) => setF({ ...f, cat: e.target.value })} required maxLength={40} />}</>
       <Input label="Descrição" value={f.descr} onChange={(e) => setF({ ...f, descr: e.target.value })} maxLength={120} />
       {!edit && <Checkbox checked={f.custom} onChange={(e) => setF({ ...f, custom: e.target.checked })}>Personalizável (o cliente escolhe ingredientes)</Checkbox>}
       {!f.custom && <Input label="Preço (MT)" type="number" min="0" step="5" inputMode="numeric" value={f.preco} onChange={(e) => setF({ ...f, preco: e.target.value })} required />}
