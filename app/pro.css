@@ -218,3 +218,42 @@ footer { background: #fff; color: var(--ink2); border-top: 1px solid var(--line)
 footer p, .fg li a, .fg li button { color: var(--mute); }
 footer h4, footer a:hover { color: var(--ink); }
 footer :focus-visible, .cta :focus-visible { outline-color: var(--brand); }
+
+/* Cartões: fundo branco e contorno escuro muito fino */
+:root { --cartao-linha: #5b5b63; }
+.k-card, .painel .k-card, .painel .k-metric.k-card--dark, .painel .k-qa-grid > *, .painel .quadro-tabs, .menu .k-prod, .menu .card.trk, .menu .k-card, .kt .kc, .kt .kcard, .k-info { background: #fff; border: 1px solid var(--cartao-linha); box-shadow: none; }
+.menu .card.trk::before, .menu .card.trk::after { display: none; }
+
+/* Ícones a preto */
+.painel .k-qa__i, .painel .k-nav__b.on .k-nav__ico, .painel .k-metric__i, .cab > span, #funcionalidades .fc .ib { color: var(--ink); }
+.painel .k-qa__i, .painel .k-nav__b.on .k-nav__ico { background: var(--field); }
+
+/* Definições: nada pode alargar o ecrã */
+.painel .rest { grid-template-columns: minmax(0, 1fr); }
+.painel .rest > * { min-width: 0; max-width: 100%; }
+
+/* Cozinha no telemóvel: fases umas por baixo das outras */
+@media (max-width: 719px) { .kt .kb { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow: visible; } }
+
+/* Pesquisa: mesmos cantos dos campos, lupa no canto */
+.k-search { border-radius: 12px; padding-inline: 14px 4px; }
+.k-search__go { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 10px; background: var(--field); color: var(--ink); }
+
+/* Selector próprio */
+.sel { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; background: #fff; border: 1px solid var(--line2); border-radius: 12px; font-weight: 600; text-align: left; }
+.sel:disabled { opacity: .5; }
+.sel-dlg { width: min(420px, 100%); max-width: 100%; max-height: 70dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; background: #fff; color: var(--ink); overflow: auto; }
+@media (min-width: 640px) { .sel-dlg { margin: auto; border-radius: 16px; } }
+.sel-dlg::backdrop { background: rgba(17, 17, 20, .5); }
+.sel-dlg h3 { position: sticky; top: 0; margin: 0; padding: 16px 20px; background: #fff; border-bottom: 1px solid var(--line); font-size: 17px; }
+.sel-dlg [role="option"] { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 0 20px; border-bottom: 1px solid var(--line); text-align: left; }
+.sel-dlg [aria-selected="true"] { font-weight: 700; background: var(--field); }
+
+/* Cardápio: separadores Cardápio / Pedidos */
+.abas { position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-template-columns: 1fr 1fr; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.abas button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; font-weight: 600; color: var(--mute); }
+.abas [aria-current] { color: var(--ink); box-shadow: inset 0 3px 0 var(--ink); }
+.abas b { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--brand); color: #fff; font-size: 12px; }
+.menu .abas ~ .bar { bottom: calc(68px + env(safe-area-inset-bottom)); }
+.menu main.wrap { padding-bottom: 150px !important; }
+.aba-t { margin: 4px 0 12px; }
