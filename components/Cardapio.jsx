@@ -12,7 +12,7 @@ import { BottomSheet, Button, InfoCard, ProductCard, SearchBar, Stepper, Textare
 
 // Estado guardado no telemóvel por restaurante: número escolhido, carrinho e chave anti-duplicado.
 const ls = {
-  get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  get: (k, d) => { try { const v = localStorage.getItem(k); const x = v ? JSON.parse(v) : null; return x == null || (Array.isArray(d) && !Array.isArray(x)) ? d : x; } catch { return d; } },
   set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 const novaChave = () => (globalThis.crypto?.randomUUID?.() || `k${Date.now()}${Math.random().toString(36).slice(2)}`);
