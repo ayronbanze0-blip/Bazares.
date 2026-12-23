@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Children, useCallback, useEffect, useId, useRef, useState } from 'react';
 import Ico from '../Ico';
 import Link from 'next/link';
 import { Modal } from './Modal';
@@ -97,25 +97,37 @@ export function FileButton({ children, accept = 'image/*', onChange, disabled, b
 export function SearchBar({ value, onChange, placeholder = 'Pesquisar', label = 'Pesquisar', className, ...r }) {
   return (
     <div className={cx('k-input k-search', className)} role="search">
-      <Ico n="search" s={18} />
       <input type="search" inputMode="search" enterKeyHint="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={label} autoComplete="off" {...r} />
       {value && <button type="button" className="k-search__x" onClick={() => onChange('')} aria-label="Limpar pesquisa"><Ico n="x" s={16} /></button>}
+      <button type="button" className="k-search__go" onClick={(ev) => { const i = ev.currentTarget.parentNode.querySelector('input'); if (value) i.blur(); else i.focus(); }} aria-label="Pesquisar"><Ico n="search" s={20} /></button>
     </div>
   );
 }
 
-// Selector nativo estilizado (melhor no telemóvel: abre o seletor do sistema). `options`: [{ value, label }].
-export function Selector({ label, hint, erro, options = [], className, id, children, ...r }) {
+// Selector próprio (sem o seletor do sistema). Mantém a API: value, onChange({ target: { value } }), name e <option> como filhos.
+export function Selector({ label, hint, erro, options = [], className, id, children, value, defaultValue, onChange, name, disabled, ...r }) {
   const [fid, d] = useIds(id, hint || erro);
+  const lista = children
+    ? Children.toArray(children).map((o) => { const txt = Children.toArray(o.props.children).join(''); return { value: String(o.props.value ?? txt), label: txt }; })
+    : options.map((o) => ({ value: String(o.value), label: o.label }));
+  const [interno, setInterno] = useState(defaultValue);
+  const [aberto, setAberto] = useState(false);
+  const dlg = useRef(null);
+  const atual = String(value ?? interno ?? lista[0]?.value ?? '');
+  const titulo = label || r['aria-label'] || 'Escolher';
+  useEffect(() => { const el = dlg.current; if (aberto && el && !el.open) { el.showModal(); el.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'center' }); } }, [aberto]);
+  const escolher = (v) => { setInterno(v); setAberto(false); onChange?.({ target: { value: v, name } }); };
   return (
     <div className={cx('k-field', erro && 'has-erro', className)}>
       {label && <label htmlFor={fid} className="k-label">{label}</label>}
-      <div className="k-select">
-        <select id={fid} aria-invalid={!!erro || undefined} aria-describedby={d} {...r}>
-          {children || options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-        <Ico n="down" s={16} />
-      </div>
+      <button type="button" id={fid} className="sel" disabled={disabled} aria-haspopup="listbox" aria-describedby={d} aria-label={label ? undefined : titulo} onClick={() => setAberto(true)}>
+        <span>{lista.find((o) => o.value === atual)?.label}</span><Ico n="down" s={16} />
+      </button>
+      {name && <input type="hidden" name={name} value={atual} />}
+      {aberto && <dialog ref={dlg} className="sel-dlg" aria-label={titulo} onClose={(e) => { e.stopPropagation(); setAberto(false); }} onClick={(e) => { if (e.target === e.currentTarget) setAberto(false); }}>
+        <h3>{titulo}</h3>
+        <div role="listbox">{lista.map((o) => <button type="button" role="option" aria-selected={o.value === atual} key={o.value} onClick={() => escolher(o.value)}>{o.label}{o.value === atual && <Ico n="check" s={18} />}</button>)}</div>
+      </dialog>}
       {(erro || hint) && <p id={d} className={erro ? 'k-erro' : 'k-hint'} role={erro ? 'alert' : undefined}>{erro || hint}</p>}
     </div>
   );
