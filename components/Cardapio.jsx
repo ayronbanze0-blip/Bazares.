@@ -31,6 +31,7 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
   const [busca, setBusca] = useState('');
   const [entrou, setEntrou] = useState(false);
   const [cat, setCat] = useState('');
+  const [aba, setAba] = useState('menu'); // 'menu' | 'pedidos'
   const [enviado, setEnviado] = useState(null);
   const pronto = useRef(false);
   const chave = useRef(null);
@@ -78,7 +79,7 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
       const nr = res.data.num ?? res.data.id;
       setEnviado({ nr, num });
       setPed((x) => [...x, { id: res.data.id, num: res.data.num ?? null, chave: chave.current, mesa: num, estado: 'recebido' }].slice(-5));
-      setCart([]); setObs(''); setView(null);
+      setCart([]); setObs(''); setView(null); setAba('pedidos');
       chave.current = novaChave(); ls.set(K + 'k', chave.current); // próximo pedido = nova chave
     } catch { setSt({ erro: 'Sem ligação. Verifica a internet e toca de novo: o pedido não será duplicado.' }); }
     finally { setBusy(false); }
@@ -89,9 +90,9 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
       <header className="top">{r.marca?.logo ? <img className="marca" src={urlMarca(r.id, 'logo', r.marca.logo)} alt="" style={{ objectFit: 'cover' }} /> : <span className="marca" aria-hidden="true">{r.restaurante.trim().charAt(0).toUpperCase()}</span>}
         <div className="sp"><b>{r.restaurante}</b>{demo && <small>Demonstração</small>}</div>
         {num ? <button className="num-chip" onClick={() => setView('num')} aria-label={`Número ${num}, mudar`}>Nº {num} · mudar</button> : <button className="num-chip" onClick={() => setView('num')}>Escolher número</button>}</header>
-      {entrou && cats.length > 1 && <nav className="chips" aria-label="Categorias">{['', ...cats].map((c) => <button key={c} className={c === cat ? 'on' : ''} aria-pressed={c === cat} onClick={() => { setCat(c); setBusca(''); window.scrollTo(0, 0); }}>{c || 'Todos'}</button>)}</nav>}
+      {aba === 'menu' && entrou && cats.length > 1 && <nav className="chips" aria-label="Categorias">{['', ...cats].map((c) => <button key={c} className={c === cat ? 'on' : ''} aria-pressed={c === cat} onClick={() => { setCat(c); setBusca(''); window.scrollTo(0, 0); }}>{c || 'Todos'}</button>)}</nav>}
       <main className="wrap pv" id="conteudo" style={{ paddingBottom: 90 }}>
-        {!entrou && <section className="entrada">
+        {aba === 'menu' && !entrou && <section className="entrada">
           <button className="partilhar" aria-label="Partilhar" onClick={() => (navigator.share ? navigator.share({ title: r.restaurante, url: location.href }) : navigator.clipboard?.writeText(location.href))?.catch(() => {})}><Ico n="out" s={18} /></button>
           {r.marca?.capa ? <img className="heroi" src={urlMarca(r.id, 'capa', r.marca.capa)} alt="" /> : <div className="heroi" />}
           {r.marca?.logo ? <img className="selo" src={urlMarca(r.id, 'logo', r.marca.logo)} alt="" /> : <span className="selo">{r.restaurante.trim().charAt(0).toUpperCase()}</span>}
@@ -104,12 +105,11 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
         {loja?.fechada && <InfoCard tone="warn">{loja.fechada} Podes ver o menu, mas não enviar pedidos.</InfoCard>}
         {st?.ok && <InfoCard tone="ok">{st.ok}</InfoCard>}
         {st?.erro && !view && <InfoCard tone="erro">{st.erro}</InfoCard>}
-        {!demo && ped.length > 0 && <Acompanhar pedidos={ped} setPedidos={setPed} />}
-        {entrou && <><SearchBar placeholder="Pesquisar no cardápio" label="Pesquisar no cardápio" value={busca} onChange={setBusca} />
+        {!demo && <div hidden={aba !== 'pedidos'}><h2 className="aba-t">Os teus pedidos</h2>
+          {ped.length > 0 ? <Acompanhar pedidos={ped} setPedidos={setPed} /> : <p className="empty">Ainda não fizeste pedidos.</p>}</div>}
+        {aba === 'menu' && entrou && <><SearchBar placeholder="Pesquisar no cardápio" label="Pesquisar no cardápio" value={busca} onChange={setBusca} />
         {!visiveis.length && <p className="empty">Não encontrámos “{busca}”.</p>}
-        {!cat && !busca.trim() && cats.length > 1 ? <div className="catlist">{cats.map((c) => { const f = produtos.find((p) => p.cat === c && p.foto); const l = produtos.filter((p) => p.cat === c); return <button key={c} onClick={() => setCat(c)}>
-          {f ? <img src={fotoUrl(f.id, f.foto)} alt="" loading="lazy" /> : <span className="ph"><Ico n="book" s={28} /></span>}<div><b>{c}</b><small>{l.slice(0, 3).map((p) => p.nome).join(', ')}{l.length > 3 ? '…' : ''}</small><em>desde {fmt(Math.min(...(l.some((p) => p.ativo !== false) ? l.filter((p) => p.ativo !== false) : l).map((p) => p.preco)))}</em></div><span className="go-w"><Ico n="chevron" s={20} /></span></button>; })}</div>
-        : cats.filter((c) => busca.trim() || !cat || c === cat).map((c) => visiveis.some((p) => p.cat === c) && <section key={c} className="cat">{cat === c && !busca.trim() ? (() => { const f = produtos.find((p) => p.cat === c && p.foto); return <div className="cat-hero" style={f ? { backgroundImage: `linear-gradient(rgba(0,0,0,.55), transparent 60%), url(${fotoUrl(f.id, f.foto)})` } : undefined}><button onClick={() => setCat('')} aria-label="Voltar ao menu"><Ico n="back" s={20} /></button><h2>{c}</h2></div>; })() : <h3>{c}</h3>}
+        {cats.filter((c) => busca.trim() || !cat || c === cat).map((c) => visiveis.some((p) => p.cat === c) && <section key={c} className="cat">{cat === c && !busca.trim() ? (() => { const f = produtos.find((p) => p.cat === c && p.foto); return <div className="cat-hero" style={f ? { backgroundImage: `linear-gradient(rgba(0,0,0,.55), transparent 60%), url(${fotoUrl(f.id, f.foto)})` } : undefined}><button onClick={() => setCat('')} aria-label="Voltar ao menu"><Ico n="back" s={20} /></button><h2>{c}</h2></div>; })() : <h3>{c}</h3>}
           <div className="k-prod-grid">{visiveis.filter((p) => p.cat === c).map((p) => { const li = !p.custom && cart.find((x) => x.produtoId === p.id && !x.ings);
             return <ProductCard key={p.id} nome={p.nome} descricao={p.desc} preco={p.preco} img={p.foto ? fotoUrl(p.id, p.foto) : undefined}
               visual={p.custom && p.ings ? <Preview ings={p.ings} estilo={p.estilo} animado={false} /> : undefined}
@@ -148,7 +148,9 @@ export default function Cardapio({ r, numeros, mesaInicial, produtos, demo, loja
         {st?.erro && <InfoCard tone="erro">{st.erro}</InfoCard>}
       </BottomSheet>
 
-      {cart.length > 0 && !view && !cz && <button className="bar" onClick={() => setView(num ? 'cart' : 'num')}><span>Ver pedido ({qtd})</span><span>{fmt(total)}</span></button>}
+      {!demo && !view && !cz && <nav className="abas" aria-label="Secções">{[['menu', 'book', 'Cardápio'], ['pedidos', 'receipt', 'Pedidos']].map(([k, i, n]) => <button key={k} type="button" aria-current={aba === k ? 'page' : undefined} onClick={() => { setAba(k); window.scrollTo(0, 0); }}><Ico n={i} s={22} />{n}{k === 'pedidos' && ped.length > 0 && <b>{ped.length}</b>}</button>)}</nav>}
+
+      {aba === 'menu' && cart.length > 0 && !view && !cz && <button className="bar" onClick={() => setView(num ? 'cart' : 'num')}><span>Ver pedido ({qtd})</span><span>{fmt(total)}</span></button>}
     </div>
   );
 }

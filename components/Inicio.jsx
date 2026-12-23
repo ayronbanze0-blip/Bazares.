@@ -30,7 +30,7 @@ export default function Inicio({ db, user, origin, ir, avisar, avancar }) {
       {db.pedidos.filter(ativo).slice(0, 3).map((p) => <div className="fila" key={p.id}><div><b>#{numPedido(p)} · Nº {p.mesa}</b><small>{EST[p.estado]} · {fmt(p.total)}</small></div><Button size="sm" onClick={() => avancar(p)}>{NEXT[p.estado]}</Button></div>)}</Card>}
     {!['nao', 'basicas'].includes(db.plano.estatisticas) && <HojeGraf pedidos={db.pedidos.filter((p) => p.estado !== 'cancelado' && new Date(p.createdAt) >= new Date(db.config.inicioHoje))} />}
     <div className="k-qa-grid">
-      <QuickAction href={link} target="_blank" rel="noopener noreferrer" icon="book" label="Ver Cardápio" tone="brand" />
+      <QuickAction href={link} target="_blank" rel="noopener noreferrer" icon="book" label="Ver Cardápio" />
       {[['menu', 'sliders', 'Editar Menu'], ['restaurante:rest', 'clock', 'Horário e QR'], ['restaurante:perfil', 'store', 'Configurações']].map(([t, i, n]) => <QuickAction key={n} icon={i} label={n} onClick={() => ir(t)} />)}
     </div>
     {(() => { // estado real da loja (antes dizia sempre «Tudo a funcionar bem»)
