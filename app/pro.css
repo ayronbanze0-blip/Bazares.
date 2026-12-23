@@ -257,3 +257,28 @@ footer :focus-visible, .cta :focus-visible { outline-color: var(--brand); }
 .menu .abas ~ .bar { bottom: calc(68px + env(safe-area-inset-bottom)); }
 .menu main.wrap { padding-bottom: 150px !important; }
 .aba-t { margin: 4px 0 12px; }
+
+/* Lupa na linha das categorias */
+.menu .chips { display: flex; align-items: center; }
+.menu .chips .chips-lupa { position: sticky; right: 0; margin-left: auto; flex: none; display: grid; place-items: center; width: 46px; min-width: 46px; height: 46px; padding: 0; background: #fff; color: var(--ink); box-shadow: -10px 0 10px #fff; }
+.chips-q { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1px solid var(--cartao-linha); border-radius: 12px; }
+
+/* Cartão do cardápio: produto à esquerda, preço à direita */
+.menu .k-prod { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.menu .k-prod__main { grid-template-columns: 76px minmax(0, 1fr); align-items: center; padding: 10px; gap: 10px; text-align: left; }
+.menu .k-prod__img { grid-column: 1; grid-row: 1; width: 76px; }
+.menu .k-prod__t { grid-column: 2; grid-row: 1; }
+.menu .k-prod__tag, .menu .k-prod__f .k-btn .ico { display: none; }
+.menu .k-prod__f { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 8px; padding: 10px 10px 10px 0; margin: 0; border: 0; }
+
+/* Definições: lista de secções */
+.def-sub { margin: -6px 0 4px; color: var(--mute); overflow-wrap: anywhere; }
+.def-lista { border: 1px solid var(--cartao-linha); border-radius: 14px; background: #fff; overflow: hidden; }
+.def-lista button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 14px; text-align: left; }
+.def-lista button + button { border-top: 1px solid var(--line); }
+.def-lista button > span { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--field); }
+.def-lista div { display: grid; flex: 1; min-width: 0; }
+.def-lista small { color: var(--mute); }
+.def-topo { display: flex; align-items: center; gap: 12px; }
+.def-topo button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--cartao-linha); border-radius: 10px; background: #fff; }
+.menu .cat { content-visibility: visible; contain-intrinsic-size: none; min-height: 0; margin: 0 0 16px; padding: 0; }
