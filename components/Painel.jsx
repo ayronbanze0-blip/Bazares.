@@ -142,7 +142,7 @@ export default function Painel({ user }) {
               <Button variant="outline" size="sm"  onClick={() => imprimir(p)}>Talão</Button>
             </Linha>)} />
 
-          <details className="k-card k-card--default k-card--p-md" open={hist.aberto} onToggle={(e) => e.currentTarget.open !== hist.aberto && setHist((x) => ({ ...x, aberto: e.currentTarget.open }))}><summary><b>Histórico de pedidos</b>{db.plano.historicoDias ? <small> · últimos {db.plano.historicoDias} dias</small> : null}</summary>
+          <details className="k-card k-card--default k-card--p-md" open={hist.aberto} onToggle={(e) => { const aberto = e.currentTarget.open; if (aberto !== hist.aberto) setHist((x) => ({ ...x, aberto })); }}><summary><b>Histórico de pedidos</b>{db.plano.historicoDias ? <small> · últimos {db.plano.historicoDias} dias</small> : null}</summary>
             <SearchBar className="k-gap" placeholder="Pesquisar por nº do pedido ou número do cliente" label="Pesquisar pedidos" inputMode="numeric" value={hist.q} onChange={(v) => setHist((x) => ({ ...x, q: v }))} />
             {hist.pedidos.map((p) => <Linha p={p} key={p.id}><span className={`badge${p.estado === 'cancelado' ? ' late' : ' livre'}`}>{EST[p.estado]}</span></Linha>)}
             {!hist.pedidos.length && <p className="empty">Sem resultados.</p>}
